@@ -29,6 +29,36 @@ window.SITE={
  ],
  "projects": [
   {
+   "k": "beacon",
+   "s": "Asks 7 AI platforms what renters ask, then shows who gets named and what to fix.",
+   "t": "Beacon",
+   "shots": [
+    "shots/beacon-1.webp",
+    "shots/beacon-2.webp",
+    "shots/beacon-3.webp",
+    "shots/beacon-4.webp",
+    "shots/beacon-5.webp",
+    "shots/beacon-6.webp"
+   ],
+   "tool": "Apps Script + Claude",
+   "tag": [
+    "agent"
+   ],
+   "file": "shots/beacon-1.webp",
+   "live": "https://debashishkumarbora.github.io/demos/beacon/",
+   "repo": null,
+   "p": "Renters now ask AI assistants where to live, and a property team had no way to see what those answers said about its communities.",
+   "b": "An agent that asks the same renter questions every week on ChatGPT, Google AI Overviews, AI Mode, Gemini, Perplexity, Claude and Grok, then scores every answer: which communities were named and in what order, whether the facts match the records, and which competitors and sources AI trusts. It audits each website for how well AI can read it and drafts fixes, each run through a Fair Housing screen.",
+   "r": "One score for how often AI recommends the communities, with wrong facts and the most important fixes at the top. Claude runs automatically today; the other platforms are pasted in by hand and scored the same way. It is Agent 02 in the Agent series.",
+   "mshots": [
+    "mshots/beacon-1.webp",
+    "mshots/beacon-2.webp",
+    "mshots/beacon-3.webp",
+    "mshots/beacon-4.webp"
+   ],
+   "cover": "covers/beacon.webp"
+  },
+  {
    "k": "adsintel",
    "s": "Ask anything about 16 ad accounts in plain English. Get tables, charts and a fix list.",
    "t": "Ads Intelligence",

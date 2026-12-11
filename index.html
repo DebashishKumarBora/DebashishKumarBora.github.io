@@ -1375,15 +1375,17 @@ section{padding:44px 0}
 </style>
 <style>
 /* =====================================================================
-   V5 LAYER  ·  the Agent series. One list (assets/agents-data.js) feeds
-   this section and the phone app. Phone first, wider screens after.
+   V6 LAYER  ·  the Agent series. One list (assets/agents-data.js) feeds
+   this section and the phone app. The Campaign Ops walkthrough and the
+   Beacon screens come from assets/agents-ui.js and agents-ui.css.
+   Phone first, wider screens after.
    ===================================================================== */
-[data-theme="dark"]{--ag-rose:#FB7185;--ag-ok:#34D399}
-[data-theme="light"]{--ag-rose:#E11D48;--ag-ok:#059669}
+[data-theme="dark"]{--ag-rose:#FB7185;--ag-ok:#34D399;--ag-new:#FBBF24}
+[data-theme="light"]{--ag-rose:#E11D48;--ag-ok:#059669;--ag-new:#B45309}
 #agents{padding-top:52px}
 @media(min-width:1024px){#agents{padding-top:84px}}
 .ags{display:grid;gap:14px}
-.ag{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:20px;padding:18px;border-radius:var(--r-lg);
+.ag{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:24px;padding:18px;border-radius:var(--r-lg);
   background:linear-gradient(180deg,var(--surface),var(--bg2));border:1px solid var(--border);box-shadow:var(--card-shadow)}
 .ag::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;background:var(--grad);pointer-events:none;opacity:.6;
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
@@ -1393,52 +1395,40 @@ section{padding:44px 0}
 .ag-live{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:.68rem;color:var(--ag-ok);white-space:nowrap;
   background:color-mix(in srgb,var(--emerald) 12%,transparent);border:1px solid color-mix(in srgb,var(--emerald) 32%,transparent);padding:6px 11px;border-radius:30px}
 .ag-live i{width:7px;height:7px;border-radius:50%;background:var(--emerald);animation:pulse 2s infinite}
+.ag-live.new{color:var(--ag-new);background:color-mix(in srgb,var(--amber) 12%,transparent);border-color:color-mix(in srgb,var(--amber) 34%,transparent)}
+.ag-live.new i{background:var(--amber)}
 .ag-name{font-size:clamp(1.75rem,7.4vw,2.5rem);font-weight:800;letter-spacing:-.03em;line-height:1.05;margin:14px 0 8px}
 .ag-line{color:var(--muted);font-size:.95rem;line-height:1.55;max-width:46ch}
 .ag-proof{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.ag-proof.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 .ag-proof div{border:1px solid var(--border);background:var(--surface);border-radius:var(--r);padding:11px 12px;min-width:0}
 .ag-proof b{display:block;font-family:var(--display);font-size:1.3rem;font-weight:800;letter-spacing:-.02em;line-height:1.1}
 .ag-proof span{display:block;font-size:.74rem;color:var(--muted);margin-top:4px;line-height:1.35}
 .ag-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
-.ag-cta .btn{flex:1 1 180px}
+.ag-cta .btn{flex:1 1 170px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.ag-cta .btn svg{width:14px;height:14px;flex:none}
 .ag-foot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:14px;font-family:var(--mono);font-size:.66rem;color:var(--faint)}
 .ag-foot a{color:var(--cyan);white-space:nowrap}
 .ag-foot a:hover{text-decoration:underline}
-/* the real change from the live run */
-.ag-r{display:block;color:inherit}
-.cc{border:1px solid var(--border2);background:var(--bg2);border-radius:var(--r);overflow:hidden;transition:transform .45s var(--ease),border-color .3s,box-shadow .45s}
-.ag-r:hover .cc{transform:translateY(-3px);border-color:color-mix(in srgb,var(--indigo) 55%,transparent);box-shadow:0 22px 50px -28px var(--glow)}
-.cc-h{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:11px 13px;border-bottom:1px solid var(--border)}
-.cc-h code{font-family:var(--mono);font-size:.7rem;font-weight:700;padding:3px 8px;border-radius:7px;border:1px solid var(--border2);background:var(--grad-soft)}
-.cc-h b{font-size:.86rem;font-weight:700}
-.cc-h i{font-style:normal;font-family:var(--mono);font-size:.62rem;color:var(--cyan);white-space:nowrap}
-.cc-h small{grid-column:1 / -1;font-size:.7rem;color:var(--faint)}
-.cc-ln{padding:11px 13px;border-bottom:1px solid var(--border)}
-.cc-ln small{display:block;font-family:var(--mono);font-size:.58rem;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-bottom:6px}
-.cc-del,.cc-ins{position:relative;font-size:.84rem;line-height:1.45;padding:6px 9px 6px 26px;border-radius:8px}
-.cc-del{background:color-mix(in srgb,var(--ag-rose) 12%,transparent)}
-.cc-del span{background:linear-gradient(var(--ag-rose),var(--ag-rose)) no-repeat 0 58%/0 1.6px;transition:background-size .9s var(--ease) .35s}
-.ag.in .cc-del span{background-size:100% 1.6px}
-.cc-ins{background:color-mix(in srgb,var(--emerald) 13%,transparent);margin-top:5px;opacity:.2;transition:opacity .6s var(--ease) 1.05s}
-.ag.in .cc-ins{opacity:1}
-.cc-del::before,.cc-ins::before{position:absolute;left:9px;top:6px;font-family:var(--mono);font-weight:700}
-.cc-del::before{content:"-";color:var(--ag-rose)}
-.cc-ins::before{content:"+";color:var(--ag-ok)}
-.cc-ln em{display:inline-block;margin-top:5px;font-style:normal;font-family:var(--mono);font-size:.6rem;color:var(--ag-rose);border:1px solid color-mix(in srgb,var(--ag-rose) 40%,transparent);padding:2px 7px;border-radius:20px}
-.cc-steps{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:12px 13px;border-bottom:1px solid var(--border)}
-.cc-steps li{font-family:var(--mono);font-size:.62rem;padding:5px 9px;border-radius:20px;border:1px solid var(--border);color:var(--faint);
-  transition:background .4s,color .4s,border-color .4s;transition-delay:calc(1.25s + var(--i,0) * .18s)}
-.ag.in .cc-steps li{color:var(--ag-ok);border-color:color-mix(in srgb,var(--emerald) 38%,transparent);background:color-mix(in srgb,var(--emerald) 10%,transparent)}
-.cc-f{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;padding:10px 13px;font-size:.72rem;color:var(--muted)}
-.cc-f code{font-family:var(--mono);font-size:.64rem;color:var(--faint)}
 /* the open slot that shows this is a series */
 .ag-next{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;align-items:center;padding:15px 16px;border:1px dashed var(--border2);border-radius:var(--r-lg);color:var(--muted)}
 .ag-next .ag-no{grid-row:span 2;background:transparent;color:var(--faint);border-style:dashed}
 .ag-next b{font-size:.95rem;font-weight:700;color:var(--text);line-height:1.3}
 .ag-next span:last-child{font-size:.82rem;line-height:1.4}
+@media(min-width:600px){
+  .ag-ops .ag-proof{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
 @media(min-width:860px){
   .ag{grid-template-columns:minmax(0,1fr) minmax(0,1.04fr);gap:34px;padding:30px;align-items:center}
   .ag-cta .btn{flex:0 0 auto}
+  /* Campaign Ops stays stacked until Claude and the phone fit beside the copy */
+  .ag.ag-ops{grid-template-columns:minmax(0,1fr);gap:28px}
+  .ag-ops .ag-l{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:0 36px;align-items:center}
+  .ag-ops .ag-l>.ag-proof{grid-column:2;grid-row:1 / span 4;grid-template-columns:1fr 1fr;margin-top:0;align-self:center}
+  .ag-ops .ag-l>:not(.ag-proof){grid-column:1}
+  /* Beacon: the screens on the left, the copy on the right */
+  .ag.ag-bcn{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+  .ag-bcn .ag-r{order:-1}
 }
 @media(min-width:1024px){
   .ag{padding:38px 40px;gap:46px}
@@ -1447,16 +1437,16 @@ section{padding:44px 0}
   .ag-proof{gap:10px}
   .ag-proof div{padding:13px 14px}
   .ag-proof b{font-size:1.5rem}
-  .cc-del,.cc-ins{font-size:.88rem}
   .ag-next{padding:16px 20px}
 }
-@media(min-width:860px) and (max-width:1023px){.nav-links a{padding:8px 11px}}
-@media(prefers-reduced-motion:reduce){
-  .cc-del span{background-size:100% 1.6px}
-  .cc-ins{opacity:1}
-  .cc-steps li{color:var(--ag-ok);border-color:color-mix(in srgb,var(--emerald) 38%,transparent);background:color-mix(in srgb,var(--emerald) 10%,transparent)}
+@media(min-width:1140px){
+  .ag.ag-ops{grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:40px}
+  .ag-ops .ag-l{display:block}
+  .ag-ops .ag-l>.ag-proof{grid-template-columns:1fr 1fr;margin-top:16px}
 }
+@media(min-width:860px) and (max-width:1023px){.nav-links a{padding:8px 11px}}
 </style>
+<link rel="stylesheet" href="assets/agents-ui.css?v=13" />
 <link rel="stylesheet" href="assets/jarvis.css" />
 </head>
 <body>
@@ -1570,7 +1560,7 @@ section{padding:44px 0}
   <div class="sec-head reveal">
     <span class="eyebrow">Agent series</span>
     <h2>Agents that act, not just answer.</h2>
-    <p>Each one plugs into Claude, works inside a real platform and changes nothing until a person says yes. New agents join this list as they ship.</p>
+    <p>Each one does real work inside a real platform and changes nothing until a person says yes. Try both right here.</p>
   </div>
   <div class="ags" id="agList"></div>
 </section>
@@ -1833,7 +1823,8 @@ section{padding:44px 0}
 </div>
 <div class="dkb-toast" id="dkbToast" role="status"></div>
 
-<script src="assets/agents-data.js?v=12"></script>
+<script src="assets/agents-data.js?v=13"></script>
+<script src="assets/agents-ui.js?v=13"></script>
 <script>
 /* ============ THEME ============ */
 const root=document.documentElement, tbtn=document.getElementById('themeBtn');
@@ -1931,6 +1922,11 @@ buildLine();
 
 /* ============ PROJECTS ============ */
 const projects=[
+  {k:'beacon',s:'Asks 7 AI platforms what renters ask, then shows who gets named and what to fix.',t:'Beacon',shots:['shots/beacon-1.webp','shots/beacon-2.webp','shots/beacon-3.webp','shots/beacon-4.webp','shots/beacon-5.webp','shots/beacon-6.webp'],tool:'Apps Script + Claude',tag:['agent'],file:'shots/beacon-1.webp',
+   live:'https://debashishkumarbora.github.io/demos/beacon/',repo:null,
+   p:'Renters now ask AI assistants where to live, and a property team had no way to see what those answers said about its communities.',
+   b:'An agent that asks the same renter questions every week on ChatGPT, Google AI Overviews, AI Mode, Gemini, Perplexity, Claude and Grok, then scores every answer: which communities were named and in what order, whether the facts match the records, and which competitors and sources AI trusts. It audits each website for how well AI can read it and drafts fixes, each run through a Fair Housing screen.',
+   r:'One score for how often AI recommends the communities, with wrong facts and the most important fixes at the top. Claude runs automatically today; the other platforms are pasted in by hand and scored the same way. It is Agent 02 in the Agent series.'},
   {k:'adsintel',s:'Ask anything about 16 ad accounts in plain English. Get tables, charts and a fix list.',t:'Ads Intelligence',shots:['shots/intel-1.webp','shots/intel-2.webp','shots/intel-3.webp','shots/intel-4.webp','shots/intel-5.webp','shots/intel-6.webp'],tool:'Apps Script + Claude',tag:['agent'],file:'shots/intel-1.webp',
    live:'https://debashishkumarbora.github.io/demos/ads-intelligence/',repo:null,
    p:'A team running 16 Google Ads accounts paid for reporting tools and still worked out what to fix by hand.',
@@ -2093,7 +2089,8 @@ function dkbAct(a){
   if(type==='go'){ if(narrow())closeChat(); e=document.querySelector(arg); if(e)e.scrollIntoView({behavior:'smooth',block:'start'}); }
   else if(type==='f'){ if(narrow())closeChat(); e=document.querySelector('#filters .chip[data-f="'+arg+'"]'); if(e)e.click();
     e=document.getElementById('filters'); if(e)e.scrollIntoView({behavior:'smooth',block:'start'}); }
-  else if(type==='demo'){ var d=DEMOS.filter(function(x){return x.k===arg;})[0]; if(d&&window.__openDemo)window.__openDemo(d.live,d.t); }
+  else if(type==='demo'){ var dp=arg.split('@'),d=DEMOS.filter(function(x){return x.k===dp[0];})[0];
+    if(d&&window.__openDemo)window.__openDemo(dp[1]?d.live+(d.live.indexOf('?')<0?'?':'&')+'view='+encodeURIComponent(dp[1]):d.live,d.t,dp[2]==='phone'?'phone':undefined); }
   else if(type==='book'){ e=document.querySelector('.nav-right [data-book]'); if(e)e.click(); }
   else if(type==='wa'){ window.open('https://wa.me/917002820482?text='+encodeURIComponent("Hi Deb, I'd like to discuss a dashboard project"),'_blank','noopener'); }
   else if(type==='email'){ var mail=function(){window.location.href='mailto:'+EMAIL;};
@@ -2110,43 +2107,42 @@ function dkbAct(a){
 window.DKB={act:dkbAct,demos:DEMOS,projects:projects,toast:dkbToast,ask:function(q){dkbAct('ask:'+q);}};
 
 /* ============ AGENT SERIES ============
-   Rendered from assets/agents-data.js, the same list the phone app uses. */
+   Rendered from assets/agents-data.js, the same list the phone app uses.
+   The Campaign Ops walkthrough and the Beacon screens come from
+   assets/agents-ui.js. */
 (function(){
-  var list=window.DKB_AGENTS||[], box=document.getElementById('agList');
+  var list=window.DKB_AGENTS||[], box=document.getElementById('agList'), UI=window.DKB_AGENT_UI;
   if(!box) return;
-  if(!list.length){ var sec=document.getElementById('agents'); if(sec) sec.hidden=true; return; }
+  if(!list.length||!UI){ var sec=document.getElementById('agents'); if(sec) sec.hidden=true; return; }
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
   function hasDemo(k){return DEMOS.some(function(d){return d.k===k;});}
-  function changeCard(c){
-    return '<div class="cc">'+
-      '<div class="cc-h"><code>'+esc(c.id)+'</code><b>'+esc(c.kind)+'</b><i>From the live run</i><small>'+esc(c.where)+'</small></div>'+
-      c.lines.map(function(l){
-        return '<div class="cc-ln"><small>'+esc(l.field)+'</small><div class="cc-del"><span>'+esc(l.was)+'</span></div>'+
-          '<em>Flagged: '+esc(l.flag)+'</em><div class="cc-ins">'+esc(l.now)+'</div></div>';
-      }).join('')+
-      '<ol class="cc-steps" aria-label="What happened, in order">'+c.steps.map(function(s,i){return '<li style="--i:'+i+'">'+esc(s)+'</li>';}).join('')+'</ol>'+
-      '<div class="cc-f"><span>'+esc(c.approved)+'</span><code>'+esc(c.hash)+'</code></div>'+
-    '</div>';
+  function tryBtn(a,label){
+    return hasDemo(a.k)?'<button type="button" class="btn btn-ghost" data-act="demo:'+esc(a.k)+'">'+label+'</button>'
+                       :(a.demo?'<a class="btn btn-ghost" href="'+esc(a.demo)+'" target="_blank" rel="noopener">'+label+'</a>':'');
   }
   var html='';
   list.forEach(function(a){
-    var demoBtn=hasDemo(a.k)?'<button type="button" class="btn btn-ghost" data-act="demo:'+esc(a.k)+'">Try it in your browser</button>'
-                            :(a.demo?'<a class="btn btn-ghost" href="'+esc(a.demo)+'" target="_blank" rel="noopener">Try it in your browser</a>':'');
-    html+='<article class="ag reveal" id="agent-'+esc(a.k)+'">'+
+    var ops=!!a.stage, bcn=!!a.shots, proof=a.proof||[];
+    var cta=a.page?'<a class="btn btn-primary" href="'+esc(a.page)+'">See the live run →</a>'+tryBtn(a,'Try the app')
+                  :'<button type="button" class="btn btn-primary" data-act="demo:'+esc(a.k)+'">'+UI.icon.play+'Open the live demo</button>'+
+                   '<button type="button" class="btn btn-ghost" data-act="demo:'+esc(a.k)+'@@phone">See it on a phone</button>';
+    html+='<article class="ag reveal'+(ops?' ag-ops':'')+(bcn?' ag-bcn':'')+'" id="agent-'+esc(a.k)+'">'+
       '<div class="ag-l">'+
-        '<div class="ag-top"><span class="ag-no">Agent '+esc(a.no)+'</span>'+(a.status?'<span class="ag-live"><i></i>'+esc(a.status)+'</span>':'')+'</div>'+
+        '<div class="ag-top"><span class="ag-no">Agent '+esc(a.no)+'</span>'+(a.status?'<span class="ag-live'+(a.tone==='new'?' new':'')+'"><i></i>'+esc(a.status)+'</span>':'')+'</div>'+
         '<h3 class="ag-name">'+esc(a.name)+'</h3>'+
         '<p class="ag-line">'+esc(a.line)+'</p>'+
-        '<div class="ag-proof">'+(a.proof||[]).map(function(p){return '<div><b>'+esc(p[0])+'</b><span>'+esc(p[1])+'</span></div>';}).join('')+'</div>'+
-        '<div class="ag-cta"><a class="btn btn-primary" href="'+esc(a.page)+'">See the live run →</a>'+demoBtn+'</div>'+
+        UI.plats(a)+
+        '<div class="ag-proof'+(proof.length===3?' three':'')+'">'+proof.map(function(p){return '<div><b>'+esc(p[0])+'</b><span>'+esc(p[1])+'</span></div>';}).join('')+'</div>'+
+        '<div class="ag-cta">'+cta+'</div>'+
         '<div class="ag-foot"><span>'+(a.stack||[]).map(esc).join(' · ')+'</span>'+(a.repo?'<a href="'+esc(a.repo)+'" target="_blank" rel="noopener">View the code ↗</a>':'')+'</div>'+
       '</div>'+
-      (a.change?'<a class="ag-r" href="'+esc(a.page)+'" aria-label="See the '+esc(a.name)+' live run">'+changeCard(a.change)+'</a>':'')+
+      '<div class="ag-r">'+(ops?UI.ops(a):bcn?UI.beacon(a,{base:''}):'')+'</div>'+
     '</article>';
   });
   var nx=String(list.length+1); if(nx.length<2) nx='0'+nx;
   html+='<div class="ag-next reveal"><span class="ag-no">Agent '+nx+'</span><b>Next in the series</b><span>It joins this list when it ships.</span></div>';
   box.innerHTML=html;
+  UI.mount(box);
   box.querySelectorAll('.reveal').forEach(function(el){io.observe(el);});
 })();
 document.addEventListener('click',function(e){
@@ -2259,7 +2255,7 @@ function respond(q){
   var x=' '+String(q).toLowerCase()+' ';
   if(/what does (he|deb|debashish) do|who is (he|deb|debashish)|about (him|deb)/.test(x)){ botSay("Deb is a data and automation analyst who started in marketing. He builds live dashboards with an AI layer, so a team sees what to do next and nobody builds the weekly report by hand.",QUICK,{topic:'about'}); return; }
   if(/result|number|proof|budget|roi|experience|client/.test(x)){ botSay("The short version: over <b>£3M a year</b> in Google Ads budget across two UK travel brands, <b>100+ ad accounts</b> and <b>8+ brands</b> in <b>4+ years</b>.",QUICK,{topic:'results'}); return; }
-  if(/work|dashboard|project|demo|portfolio|built|adcommand|agent|superdash/.test(x)){ botSay("Ten builds on this page run live in your browser: four <b>AI agents</b> and six dashboards. Pick one.",QUICK,{topic:'work'}); return; }
+  if(/work|dashboard|project|demo|portfolio|built|adcommand|agent|superdash/.test(x)){ botSay("Eleven builds on this page run live in your browser: five <b>AI agents</b> and six dashboards. Pick one.",QUICK,{topic:'work'}); return; }
   if(/hire|contact|book|call|price|cost|rate|available|email|whatsapp/.test(x)){ botSay("The quickest route is a thirty minute intro call. Scope and pricing depend on the build, so he quotes after hearing what you need.",QUICK,{topic:'contact'}); return; }
   if(/tool|stack|skill|tech/.test(x)){ botSay("Looker Studio, Power BI, Google Apps Script, Snowflake, BigQuery, GA4, the Google Ads API, and Claude for the AI layers.",QUICK,{topic:'tools'}); return; }
   botSay("That one is outside what I can answer with confidence, and I would rather not guess. Here is what I can do for you right now.",QUICK,{topic:'welcome'});
@@ -2843,15 +2839,16 @@ input.addEventListener('keydown',function(e){if(e.key==='Enter')sendMsg();});
   if(btn&&mac){var kb=btn.querySelector('kbd');if(kb)kb.textContent='⌘ K';}
   var ITEMS=[];
   (window.DKB.demos||[]).forEach(function(d){ITEMS.push({g:'Live demos',t:'Open '+d.t,h:d.tool,a:'demo:'+d.k,k:d.t+' '+d.tool+' demo dashboard open'});});
-  [['Work','#work','dashboards projects portfolio agents'],['Agent series','#agents','agents ai agent series campaign ops live run google ads api passkey cloudflare phone approval'],['How I work','#process','process steps services'],['Before and after','#transform','slider spreadsheet'],
+  [['Work','#work','dashboards projects portfolio agents'],['Agent series','#agents','agents ai agent series campaign ops beacon ai visibility live run google ads api passkey cloudflare phone approval'],['How I work','#process','process steps services'],['Before and after','#transform','slider spreadsheet'],
    ['Clients','#clients','brands'],['Skills','#skills','stack tools'],['About','#about','background bio experience'],
    ['Credentials','#certs','certifications certificates'],['Data lab','#lab','try upload csv messy data clean chart insights'],['Contact','#contact','email hire']]
    .forEach(function(s){ITEMS.push({g:'Jump to',t:s[0],h:'Section',a:'go:'+s[1],k:s[0]+' '+s[2]});});
   [['See the Campaign Ops live run','Agent 01','page:agents/campaign-ops/','agent series campaign ops live run google ads api fair housing case study passkey cloudflare phone approval'],
+   ['Open Beacon on a phone','Agent 02','demo:beacon@@phone','agent series beacon ai visibility chatgpt gemini perplexity renters phone mobile'],
    ['Book a call','Calendly','book','schedule meeting hire'],['Message on WhatsApp','Opens WhatsApp','wa','chat message'],
    ['Copy email address','Clipboard','email','mail contact'],['Take the guided tour','Narrated','tour','walkthrough'],
    ['Talk to the assistant','Chat and voice','chat','jarvis ai bot'],['Switch light or dark theme','Appearance','theme','mode'],
-   ['Show only AI agents','Filter','f:agent','agents ads intelligence superdash performance review client reports'],['Show only dashboards','Filter','f:app','apps script live'],['Show only Looker Studio','Filter','f:looker','looker']]
+   ['Show only AI agents','Filter','f:agent','agents beacon ads intelligence superdash performance review client reports'],['Show only dashboards','Filter','f:app','apps script live'],['Show only Looker Studio','Filter','f:looker','looker']]
    .forEach(function(s){ITEMS.push({g:'Actions',t:s[0],h:s[1],a:s[2],k:s[0]+' '+s[3]});});
   var shown=[],sel=0;
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
@@ -2893,7 +2890,7 @@ input.addEventListener('keydown',function(e){if(e.key==='Enter')sendMsg();});
 
 </script>
 <script src="assets/lab.js" defer></script>
-<script src="assets/jarvis-brain.js?v=12" defer></script>
+<script src="assets/jarvis-brain.js?v=13" defer></script>
 <script src="assets/jarvis.js?v=10" defer></script>
 <a href="m/" id="toMobile" class="to-mobile" hidden>📱 Back to mobile view</a>
 <style>

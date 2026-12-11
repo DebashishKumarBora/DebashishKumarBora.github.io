@@ -35,6 +35,7 @@ window.JARVIS_BRAIN = (function(){
   var EXTRA_KEYS = {'Client Campaign Performance':'ccp','GA4 Traffic Analytics':'gta'};
 
   var PROJ_ALIAS = [
+    ['beacon',   /\b(beacon|ai visibility|visibility agent|ai search visibility|llm visibility|generative engine optimi[sz]ation|what (ai|chatgpt) (says|tells)|(ai|chatgpt) recommend\w*)\b/],
     ['adsintel', /\b(ads intelligence|ads intel|superdash|super dash|claude style chat|chat agent|ads agent|ads chat|ai analyst for ads)\b/],
     ['perf',     /\b(performance review|perf review|year over year review|yoy review|annual review|review that (builds|writes) itself|self building review)\b/],
     ['clients',  /\b(client reports?|clientone|client one|client portal|per client reports?)\b/],
@@ -84,7 +85,7 @@ window.JARVIS_BRAIN = (function(){
      know:'Yes. Meta Ads is part of his day to day stack, and his dashboards blend Meta with Google Ads, GA4 and CRM data.',
      card:'tools'},
     {k:'claude', re:/\b(claude|anthropic|llms?|large language models?|gpt|openai|chatgpt|gen ai|generative ai)\b/, n:'Claude',
-     know:'He builds with <b>Claude</b>. It powers the AI layer in Ads Intelligence and AdCommand, reading the account data and returning what to fix first. <b>Campaign Ops</b> goes further: it lets Claude change Google Ads, but only after a person approves each change.',
+     know:'He builds with <b>Claude</b>. It powers the AI layer in Ads Intelligence and AdCommand, reading the account data and returning what to fix first. <b>Campaign Ops</b> goes further: it lets Claude change Google Ads, but only after a person approves each change. <b>Beacon</b> uses Claude to check what AI platforms tell renters.',
      card:'one:adsintel', offer:'demo:adsintel'},
     {k:'azure', re:/\bazure\b/, n:'Azure',
      know:'Azure is part of his cloud toolkit.',
@@ -181,8 +182,8 @@ window.JARVIS_BRAIN = (function(){
      card:'hire', next:['Show me his best work','How much does he charge?','Book a call']},
 
     {id:'work', re:[[/\b(work|projects?|portfolio|builds?|demos?|examples?|samples?)\b/,3],[/\bcase stud(y|ies)\b/,7],[/\bwhat (has|did) he (built|build|made|make|created)\b/,6],[/\bshow me (his|the|some) (work|projects|stuff)\b/,6]],
-     a:['Twelve builds on this page, and ten run live in your browser: <b>four AI agents</b> and <b>six dashboards</b>, all on sample data. Pick one and I will open it.',
-        'Everything here is a real build shown on invented data: four AI agents, six live dashboards and two Looker Studio reports. Want me to open the best one first?'],
+     a:['Thirteen builds on this page, and eleven run live in your browser: <b>five AI agents</b> and <b>six dashboards</b>, all on sample data. Pick one and I will open it.',
+        'Everything here is a real build shown on invented data: five AI agents, six live dashboards and two Looker Studio reports. Want me to open the best one first?'],
      card:'work', next:CHIPS.work, offer:'demo:adsintel'},
 
     {id:'best', re:[[/\b(best|favou?rite|top|strongest|most impressive|flagship|proudest|coolest|signature)\b/,4],[/\bwhere (should|do) i start\b/,5],[/\b(recommend|suggest)\b/,3],[/\bwhich (one|project|demo) (first|should)\b/,5]],
@@ -190,11 +191,11 @@ window.JARVIS_BRAIN = (function(){
      card:'one:adsintel', next:['Open it','How was it built?','Show me another one'], offer:'demo:adsintel', project:'adsintel'},
 
     {id:'agents', re:[[/\b(ai )?agents?\b/,4],[/\b(agentic|assistants? he built|bots? he built)\b/,4]],
-     a:['Four AI agents for marketing teams: <b>Ads Intelligence</b> answers questions about 16 ad accounts, <b>Performance Review</b> writes a year over year review and turns it into slides, <b>Client Reports</b> gives every client a private link to their own results, and <b>Campaign Ops</b>, Agent 01 in his Agent series, changes a real Google Ads account only after a person approves each change.'],
+     a:['Five AI agents for marketing teams: <b>Beacon</b>, Agent 02 in his Agent series, checks what AI platforms tell renters and what to fix first, <b>Ads Intelligence</b> answers questions about 16 ad accounts, <b>Performance Review</b> writes a year over year review and turns it into slides, <b>Client Reports</b> gives every client a private link to their own results, and <b>Campaign Ops</b>, Agent 01 in his Agent series, changes a real Google Ads account only after a person approves each change.'],
      card:'agents', next:['Open Ads Intelligence','What is the Agent series?','Show the dashboards'], filter:'agent'},
 
     {id:'series', re:[[/\b(agent series|agents series|the series|series of agents)\b/,8],[/\blive run\b/,8],[/\b(real|live) google ads( test)? accounts?\b/,7],[/\bgoogle ads api\b/,3],[/\bagent (01|1|one|02|2|two)\b/,7],[/\b(next|new|upcoming) agents?\b/,7]],
-     a:['<b>Campaign Ops</b> is Agent 01 in Deb’s Agent series. On 26 Nov 2026 it ran on a real Google Ads test account through the Google Ads API: it found an ad that broke Fair Housing rules, rewrote it, waited for a person to approve, then made the change and confirmed it with Google. Since then it has gained an Autopilot: it checks the account every hour on its own, writes each fix, and buzzes a phone, where the change is approved with Face ID. The run is written up step by step, with screenshots. The next agent joins the series when it ships.'],
+     a:['<b>Campaign Ops</b> is Agent 01 in Deb’s Agent series. On 26 Nov 2026 it ran on a real Google Ads test account through the Google Ads API: it found an ad that broke Fair Housing rules, rewrote it, waited for a person to approve, then made the change and confirmed it with Google. Since then it has gained an Autopilot: it checks the account every hour on its own, writes each fix, and buzzes a phone, where the change is approved with Face ID. The run is written up step by step, with screenshots. <b>Beacon</b> is Agent 02: it asks AI platforms the questions renters ask, scores which communities get named and whether the facts are right, then drafts the fixes. Its live demo runs right on this page.'],
      card:'series', project:'campaignops', next:['How was it built?','Show me an AI agent','Book a call']},
 
     {id:'dashboards', re:[[/\b(dashboards?|dash boards?|reports?|reporting|bi)\b/,3],[/\blive apps?\b/,4]],
@@ -435,6 +436,7 @@ window.JARVIS_BRAIN = (function(){
     else txt=title(p)+': '+p.s+' Built with '+p.tool+'.';
     var series=(k==='campaignops'&&facet==='what');
     if(series) txt+=' It is <b>Agent 01</b> in his Agent series, and it now works on a real Google Ads test account.';
+    if(k==='beacon'&&facet==='what') txt+=' It is <b>Agent 02</b> in his Agent series.';
     var ask=(live&&facet==='what')?' Want me to open it?':'';
     return {text:txt+ask,card:series?'series':'one:'+k,project:k,facet:facet,offer:live?offer:null,
             next:live?['Open it','How was it built?','Show me another one']:['Show the Looker Studio builds','Show me an AI agent','Book a call']};
@@ -474,7 +476,7 @@ window.JARVIS_BRAIN = (function(){
 
     /* "show me another one" (but "the next agent" is a question about the Agent series) */
     if(RX.another.test(x)&&!findProject(x)&&!/\b(next|new|upcoming) agents?\b/.test(x)){
-      var order=['adsintel','perf','clients','campaignops','ads','hub','lease','ga4','gbp','gsc'];
+      var order=['beacon','adsintel','perf','clients','campaignops','ads','hub','lease','ga4','gbp','gsc'];
       var cur=order.indexOf(ctx.project), nk=order[(cur+1)%order.length];
       return projectAnswer(nk,'what',ctx);
     }
@@ -536,8 +538,8 @@ window.JARVIS_BRAIN = (function(){
     'Now Senior Marketing Executive at QX Global. Before: Southall Travel, Programming.com, Investosure Consultancy, freelance from 2019.',
     'MBA from IIT (ISM) Dhanbad. Certified in Google Data Analytics, Microsoft Power BI, Advanced Excel.',
     'Stack: Looker Studio, Power BI, Apps Script, Claude, SQL, BigQuery, Snowflake, GA4, Google Ads, Meta Ads, Python.',
-    'Builds on this site: Ads Intelligence, Performance Review, Client Reports, Campaign Ops (AI agents; Campaign Ops is a personal open source MCP server that lets AI change Google Ads only after a person approves), AdCommand, Marketing Intelligence Hub, Leasing Dashboard, GA4, Reviews and Search Console dashboards, two Looker Studio reports. Demos use invented sample data.',
-    'Agent series: Campaign Ops is Agent 01. On 26 Nov 2026 it ran on a Google Ads test account through the Google Ads API, found an ad that broke Fair Housing rules, rewrote it, waited for a person to approve, then changed the ad and confirmed it with Google. Test accounts never show ads or spend money. Version 0.5 added Autopilot, which watches the account every hour, writes fixes as proposals and asks for approval on a phone. More agents join the series as they ship.',
+    'Builds on this site: Beacon, Ads Intelligence, Performance Review, Client Reports, Campaign Ops (AI agents; Beacon checks what AI platforms like ChatGPT, Gemini and Perplexity tell renters about a set of apartment communities, fact-checks the answers and drafts fixes; Campaign Ops is a personal open source MCP server that lets AI change Google Ads only after a person approves), AdCommand, Marketing Intelligence Hub, Leasing Dashboard, GA4, Reviews and Search Console dashboards, two Looker Studio reports. Demos use invented sample data.',
+    'Agent series: Campaign Ops is Agent 01. On 26 Nov 2026 it ran on a Google Ads test account through the Google Ads API, found an ad that broke Fair Housing rules, rewrote it, waited for a person to approve, then changed the ad and confirmed it with Google. Test accounts never show ads or spend money. Version 0.5 added Autopilot, which watches the account every hour, writes fixes as proposals and asks for approval on a phone. Beacon is Agent 02: it asks 7 AI platforms the questions renters ask, scores which communities are named and whether the facts are right, audits websites for AI readability and drafts fixes with a Fair Housing screen. Claude runs automatically today; the other platforms are pasted in by hand and scored the same way. Its live demo on this site uses sample data for fictional communities. More agents join the series as they ship.',
     'Based in Guwahati, India, remote, overlapping UK and US hours. Open to projects and full time roles. Pricing is per project after a free intro call.',
     'Contact: '+E+', WhatsApp, LinkedIn, or book a 30 minute call on this page.'
   ].join(' ');

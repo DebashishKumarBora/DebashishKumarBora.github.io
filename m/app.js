@@ -67,28 +67,32 @@
     $('#steps').innerHTML=S.steps.map(function(s,i){return '<div><b>0'+(i+1)+'</b><span>'+esc(s)+'</span></div>';}).join('');
     renderAgents();
   }
-  /* the Agent series, from the same list as the desktop site (../assets/agents-data.js) */
-  var AG=window.DKB_AGENTS||[], agByK={}; AG.forEach(function(a){agByK[a.k]=a;});
+  /* the Agent series, from the same list as the desktop site (../assets/agents-data.js).
+     The Campaign Ops walkthrough and Beacon's screens come from ../assets/agents-ui.js. */
+  var AG=window.DKB_AGENTS||[], agByK={}, UI=window.DKB_AGENT_UI; AG.forEach(function(a){agByK[a.k]=a;});
   function renderAgents(){
     var box=$('#agentSeries'), head=$('#agentsHead'); if(!box) return;
-    if(!AG.length){ box.hidden=true; if(head) head.hidden=true; return; }
+    if(!AG.length||!UI){ box.hidden=true; if(head) head.hidden=true; return; }
     var html=AG.map(function(a){
-      var c=a.change, l=c&&c.lines&&c.lines[0];
-      return '<div class="agc">'+
-        '<button class="agc-main press" data-act="agent:'+esc(a.k)+'" aria-label="See the '+esc(a.name)+' live run">'+
-          '<div class="agc-top"><span class="agc-no">Agent '+esc(a.no)+'</span>'+(a.status?'<span class="agc-live"><i></i>'+esc(a.status)+'</span>':'')+'</div>'+
+      var proof=a.proof||[], live=byK[a.k]&&byK[a.k].live;
+      var cta=a.page?'<button class="btn pri press" data-act="agent:'+esc(a.k)+'">'+ico('play')+'See the live run</button>'+(live?'<button class="btn press" data-act="demo:'+esc(a.k)+'">Try the app</button>':'')
+                    :(live?'<button class="btn pri press" data-act="demo:'+esc(a.k)+'">'+ico('play')+'Open the live demo</button>':'');
+      return '<div class="agc'+(a.shots?' bcn':'')+'" id="agent-'+esc(a.k)+'">'+
+        '<div class="agc-hd">'+
+          '<div class="agc-top"><span class="agc-no">Agent '+esc(a.no)+'</span>'+(a.status?'<span class="agc-live'+(a.tone==='new'?' new':'')+'"><i></i>'+esc(a.status)+'</span>':'')+'</div>'+
           '<b class="agc-nm">'+esc(a.name)+'</b><span class="agc-ln">'+esc(a.line)+'</span>'+
-          (l?'<div class="agc-diff"><small>'+esc(l.field)+' · flagged for '+esc(l.flag)+'</small><div class="d"><span>'+esc(l.was)+'</span></div><div class="i">'+esc(l.now)+'</div></div>':'')+
-          (c?'<div class="agc-steps">'+c.steps.map(function(s){return '<i>'+esc(s)+'</i>';}).join('')+'</div>':'')+
-          '<div class="agc-proof">'+(a.proof||[]).map(function(p){return '<div><b>'+esc(p[0])+'</b><span>'+esc(p[2]||p[1])+'</span></div>';}).join('')+'</div>'+
-        '</button>'+
-        '<div class="agc-cta"><button class="btn pri press" data-act="agent:'+esc(a.k)+'">'+ico('play')+'See the live run</button>'+
-          (byK[a.k]&&byK[a.k].live?'<button class="btn press" data-act="demo:'+esc(a.k)+'">Try it</button>':'')+'</div>'+
+          UI.plats(a)+
+        '</div>'+
+        (a.stage?'<div class="agc-stage">'+UI.ops(a)+'</div>':'')+
+        (a.screens?'<div class="agc-shots">'+UI.screens(a,{base:'../'})+'</div>':'')+
+        '<div class="agc-proof'+(proof.length===3?' three':'')+'">'+proof.map(function(p){return '<div><b>'+esc(p[0])+'</b><span>'+esc(p[2]||p[1])+'</span></div>';}).join('')+'</div>'+
+        (cta?'<div class="agc-cta">'+cta+'</div>':'')+
       '</div>';
     }).join('');
     var nx=String(AG.length+1); if(nx.length<2) nx='0'+nx;
     html+='<div class="agc-next"><span>Agent '+nx+'</span><div><b>Next in the series</b><small>It joins here when it ships.</small></div></div>';
     box.innerHTML=html;
+    UI.mount(box);
   }
   /* an agent's write-up opens in the viewer, like a demo */
   function agentView(k){
@@ -315,7 +319,8 @@
     var i=a.indexOf(':'), t=i<0?a:a.slice(0,i), arg=i<0?'':a.slice(i+1);
     if(t==='sheet') openProject(arg);
     else if(t==='brand') openBrand(+arg);
-    else if(t==='demo'){ var p=byK[arg]; if(p) openViewer(p); }
+    else if(t==='demo'){ var dp=arg.split('@'), p=byK[dp[0]];
+      if(p){ if(dp[1]) p={k:p.k,t:p.t,live:p.live+(p.live.indexOf('?')<0?'?':'&')+'view='+encodeURIComponent(dp[1]),hash:'demo-'+p.k}; openViewer(p); } }
     else if(t==='agent'){ var av=agentView(arg); if(av){ if(sheetOpen) closeSheet(); openViewer(av); } }
     else if(t==='book') window.open(S.calendly,'_blank','noopener');
     else if(t==='wa') window.open(S.whatsapp,'_blank','noopener');
@@ -404,7 +409,7 @@
     if(a.intent){CTX.intent=a.intent;if(!a.project){CTX.project=null;CTX.facet=null;}}
     CTX.offer=a.offer||null;
     var text=a.text, topic=a.card, action=a.act;
-    if(action==='tour'){ text='The quick version: start with the four AI agents, then the live dashboards. If you like what you see, booking a call takes thirty seconds.'; topic='agents'; action=null; }
+    if(action==='tour'){ text='The quick version: start with the five AI agents, then the live dashboards. If you like what you see, booking a call takes thirty seconds.'; topic='agents'; action=null; }
     bot(text);
     var extra=attach(topic);
     if(action&&action.indexOf('go:')===0){ var l=goLabel(action.slice(3)); if(l) extra+=btns([[l,action,1]]); }
