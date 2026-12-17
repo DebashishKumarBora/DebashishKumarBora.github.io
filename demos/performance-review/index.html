@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script src="../kit/mobile.js"></script>
 <base target="_top">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -19,6 +18,44 @@
 <meta name="twitter:title" content="Performance Review: a Google Ads review that writes itself">
 <meta name="twitter:description" content="Live demo: a year over year ads review across every community, with written findings and one-click slides. Sample data.">
 <meta name="twitter:image" content="https://debashishkumarbora.github.io/images/og/perf.jpg">
+<script src="../kit/mobile.js"></script>
+<script src="../kit/kit.js"></script>
+<script>
+/* Live demo: google.script.run reaches the real server code, which runs on
+   sample data in a hidden frame (server.html). Built by Debashish Kumar Bora. */
+(function (W) {
+  'use strict';
+  var queue = [], srv = null;
+  function frame() { var f = document.getElementById('demoServer'); return f && f.contentWindow; }
+  function ready() { var w = frame(); return !!(w && w.__READY && w.__EMU); }
+  function flush() { if (!ready()) return; srv = frame(); var q = queue; queue = []; q.forEach(function (j) { send(j); }); }
+  setInterval(function () { if (queue.length) flush(); }, 60);
+  function send(j) {
+    setTimeout(function () {
+      var o;
+      try { o = JSON.parse(srv.__EMU.call(j.fn, JSON.stringify(j.args))); } catch (e) { o = { __err: (e && e.message) || String(e) }; }
+      if (o.__err) { if (j.f) j.f(new Error(o.__err)); else if (W.console) console.error(o.__err); }
+      else if (j.s) j.s(o.ok);
+    }, 30);
+  }
+  function runner(s, f) {
+    return new Proxy({}, { get: function (t, k) {
+      if (k === 'withSuccessHandler') return function (h) { return runner(h, f); };
+      if (k === 'withFailureHandler') return function (h) { return runner(s, h); };
+      if (k === 'withUserObject') return function () { return runner(s, f); };
+      return function () { var j = { fn: k, args: [].slice.call(arguments), s: s, f: f }; if (srv || ready()) { srv = frame(); send(j); } else queue.push(j); };
+    } });
+  }
+  var gs = {
+    url: { getLocation: function (cb) { var q = {}; String(W.location.search || '').replace(/^\?/, '').split('&').forEach(function (kv) { if (!kv) return; var i = kv.indexOf('='), k = decodeURIComponent(i < 0 ? kv : kv.slice(0, i)); if (k === 'embed' || k === 'view') return; q[k] = decodeURIComponent(i < 0 ? '' : kv.slice(i + 1)); }); setTimeout(function () { cb({ parameter: q, parameters: {}, hash: '' }); }, 0); } },
+    history: { replace: function () {}, push: function () {}, setChangeHandler: function () {} },
+    host: { close: function () {}, setHeight: function () {}, setWidth: function () {}, editor: { focus: function () {} } }
+  };
+  Object.defineProperty(gs, 'run', { get: function () { return runner(null, null); } });
+  W.google = { script: gs };
+  if (W.KIT) W.KIT.badge();
+})(window);
+</script>
 <style>
 :root{
   --ink:#000000; --ink2:#2E2F30; --muted:#626466; --gray:#A8AAAB; --rule:#D6D7D8; --hair:#E8E9EA;
@@ -381,43 +418,187 @@ table.t{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:
   body.p-report .card,body.p-report .chart-card,body.p-report .tile,body.p-report .recs li,body.p-report .box{break-inside:avoid;page-break-inside:avoid}
   body.p-report .tblwrap.hide{display:none !important}
 }
-</style>
-<style>#navSettings{display:none!important}</style>
-<style id="dkb-phone">
+
+/* ---------- context: what changed, and what it did ---------- */
+.cxhead{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;justify-content:space-between;margin:10px 0 4px}
+.cxstatus{font-size:14px;color:var(--muted);max-width:760px}
+.cxacts{display:flex;gap:8px;flex-wrap:wrap}
+.cxtabs{display:flex;gap:2px;border-bottom:1px solid var(--rule);margin:24px 0 0;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.cxtab{background:none;border:0;border-bottom:2px solid transparent;padding:10px 14px;font-size:15px;cursor:pointer;color:var(--ink2);white-space:nowrap}
+.cxtab:hover{color:var(--ink)}
+.cxtab.on{border-bottom-color:var(--ink);color:var(--ink)}
+.cxtab .n{color:var(--muted);margin-left:6px;font-size:13px}
+.cxtab:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+.cxfilters{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:16px 0 6px}
+.cxfilters select,.cxfilters input[type=text]{min-height:36px;font-size:14px;padding:6px 10px}
+.cxfilters input[type=text]{min-width:200px}
+.cxfilters .check{font-size:14px;color:var(--ink2)}
+.cxfilters input[type=text]{flex:1 1 200px;max-width:320px}
+.cxtog{display:inline-flex;gap:14px;flex-wrap:nowrap;white-space:nowrap}
+.cxline{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between;align-items:baseline;font-size:14px;color:var(--muted);margin:6px 0 2px}
+.cxwhere{font-size:13px;color:var(--muted);margin:8px 0 0}
+.cxbars{margin:14px 0 10px;display:grid;gap:7px;max-width:460px}
+.cxbars .bl{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.cxbars .br{display:grid;grid-template-columns:52px minmax(0,1fr) 62px;gap:10px;align-items:center;font-size:14px}
+.cxbars .bn{color:var(--ink2)}
+.cxbars .tr{position:relative;height:18px}
+.cxbars .fill{position:absolute;left:0;top:0;bottom:0;background:var(--gray);border-radius:0 3px 3px 0}
+.cxbars .af .fill{background:var(--ink)}
+.cxbars .exp{position:absolute;top:-5px;bottom:-5px;width:0;border-left:2px dashed var(--gold)}
+.cxbars .bv{text-align:right;font-variant-numeric:lining-nums tabular-nums}
+.cxbars .bx{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:8px;margin-top:2px}
+.cxbars .bx i{display:inline-block;width:0;height:14px;border-left:2px dashed var(--gold)}
+.cxbars.big{gap:12px;max-width:none;margin:22px 0 12px}
+.cxbars.big .br{font-size:17px;grid-template-columns:64px minmax(0,1fr) 72px}
+.cxbars.big .tr{height:28px}
+.cxbars.big .bx{font-size:14px}
+.cxchips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}
+.cxc{font-size:12.5px;border:1px solid var(--rule);border-radius:999px;padding:2px 10px;color:var(--ink2);white-space:nowrap;display:inline-flex;align-items:center;gap:6px;background:#fff}
+.cxc.good::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--gold);flex:none}
+.cxc.weak::before{content:"";width:6px;height:6px;border-radius:50%;border:1.5px solid var(--muted);flex:none}
+.cxc.mute{color:var(--muted);border-style:dashed}
+.cxwin{position:relative;padding-right:52px}
+.cxpin{position:absolute;top:16px;right:18px;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;font-variant-numeric:lining-nums tabular-nums}
+.cxwin .metric .mv{font-size:34px}
+.cxwin ul.why{margin-top:8px}
+.cxmonth{font-family:var(--serif);font-size:22px;margin:28px 0 4px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.cxmonth .n{font-family:var(--sans);font-size:13px;color:var(--muted)}
+.cxrow{display:grid;grid-template-columns:112px 170px minmax(0,1fr) 210px;gap:4px 16px;padding:12px 6px;border-top:1px solid var(--hair);align-items:start;cursor:pointer;width:100%;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left;font:inherit;color:inherit}
+.cxrow:hover{background:var(--shade2)}
+.cxrow:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+.cxrow .d{font-size:14px;color:var(--ink2)}
+.cxrow .cm{font-size:14px}
+.cxrow .ti{font-size:15px}
+.cxrow .meta{font-size:12.5px;color:var(--muted);margin-top:3px}
+.cxrow .rs{text-align:right}
+.cxrow .rs .cxc{white-space:normal;text-align:left}
+.cxturn{border:1px solid var(--hair);border-left:2px solid var(--ink);border-radius:8px;padding:16px 20px;margin:12px 0;background:#fff}
+.cxturn.down{border-left-color:var(--gray)}
+.cxturn h3{margin:2px 0 4px}
+.cxturn p{margin:4px 0;color:var(--ink2);font-size:15px}
+.cxform{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px 16px;margin-top:12px}
+.cxform .wide{grid-column:1/-1}
+.cxform .field input,.cxform .field select{width:100%}
+.cximp{background:var(--shade2);border-color:var(--rule)}
+.cxsteps{margin:6px 0 14px;padding-left:20px;font-size:15px;color:var(--ink2)}
+.cxsteps li{margin:4px 0}
+.cxdrop{border:1px dashed var(--gray);border-radius:8px;padding:18px;background:#fff;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.cxdrop.over{border-color:var(--ink);background:var(--shade2)}
+.cxdrop label.btn{cursor:pointer}
+.cxdrop label.btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.cxprog{height:6px;background:var(--hair);border-radius:3px;overflow:hidden;margin:12px 0 6px}
+.cxprog i{display:block;height:100%;background:var(--ink)}
+.cxmap{margin:10px 0}
+.cxmap td{vertical-align:middle}
+.cxmap td.l{min-width:200px}
+.cxmap select{max-width:280px}
+.cxverdict{background:var(--shade);border-radius:8px;padding:16px 20px;margin:16px 0}
+.cxverdict .big{font-family:var(--serif);font-size:36px;line-height:1.1;margin:4px 0}
+.cxverdict p{margin:6px 0;color:var(--ink2);font-size:15px}
+.cxparts{list-style:none;margin:6px 0;padding:0}
+.cxparts>li{border-top:1px solid var(--hair);padding:10px 0}
+.cxparts>li:first-child{border-top:0}
+.cxparts .pt{font-size:15px}
+.cxparts .pm{font-size:12.5px;color:var(--muted);margin-top:2px}
+.cxparts ul{margin:6px 0 0;padding-left:18px;font-size:14px;color:var(--ink2)}
+.cxmini{list-style:none;padding:0;margin:6px 0 4px}
+.cxmini li{padding:8px 0;border-top:1px solid var(--hair);display:flex;gap:10px;justify-content:space-between;align-items:baseline;font-size:14px}
+.cxmini li:first-child{border-top:0}
+.cxmini .link{text-align:left}
+.cxedit{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.cxedit input[type=text]{flex:1;min-width:220px}
+.cxsug{border:1px solid var(--hair);border-radius:8px;padding:14px 18px;margin:10px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:start;background:#fff}
+.cxsug .ttl{font-size:16px}
+.cxsug .idet{font-size:14px;color:var(--ink2);margin:3px 0}
+.cxsug .meta{font-size:12px;color:var(--muted)}
+.chart .pinc{fill:var(--ink);stroke:#fff;stroke-width:2;cursor:default}
+.chart .pint{font-family:var(--sans);font-size:11px;fill:#fff;pointer-events:none}
+.chart .pinl{stroke:var(--gray);stroke-width:1;stroke-dasharray:2 3}
+.chart .mkline{stroke-dasharray:4 3}
+.chart .mktext.halo{paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round}
+.legend .k i.ln.dash{background:none;height:0;border-top:2px dashed var(--muted);border-radius:0}
+.cxglance{display:flex;gap:14px;align-items:center;border:1px solid var(--hair);border-left:2px solid var(--gold);border-radius:8px;padding:12px 18px;margin:22px 0 0;background:#fff}
+.cxglance .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-variant-numeric:lining-nums tabular-nums}
+.cxglance p{margin:0;font-size:15px;color:var(--ink2)}
+.cxglance a{color:var(--ink);white-space:nowrap}
+.cxday .bar{fill:#D6D7D8}
+.cxday .lv{stroke:var(--ink);stroke-width:2}
+.cxday .ex{stroke:var(--muted);stroke-width:1.5;stroke-dasharray:5 4}
+.cxday .gap{fill:var(--shade)}
+.cxday .lt{font-family:var(--sans);font-size:12px;fill:var(--ink2)}
+.cxday .gt{font-family:var(--sans);font-size:11px;fill:var(--muted)}
+.s-cards.short{height:calc(100% - 58px)}
+.s-cards .s-card h3{-webkit-line-clamp:2}
+.s-cards.short.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.s-cards.n3 .s-card .metric{margin-top:8px}
+.s-cards.n3 .s-card .mv{font-size:48px}
+.s-cards.tall .s-card{display:flex;flex-direction:column}
+.s-cards.tall .s-card p.w{margin-top:auto;-webkit-line-clamp:3}
+.s-pins{list-style:none;margin:0;padding:0}
+.s-pins li{display:grid;grid-template-columns:34px 1fr;gap:2px 10px;padding:9px 0;border-top:1px solid var(--hair);font-size:15px;line-height:1.35}
+.s-pins li:first-child{border-top:0;padding-top:0}
+.s-pins .pn{width:26px;height:26px;border-radius:50%;background:#000;color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center}
+.s-pins .pm{font-size:13px;color:var(--muted)}
 @media (max-width:900px){
-  .side{position:sticky;top:0;z-index:8;padding:0;gap:0;background:#fff;border-bottom:1px solid var(--hair)}
-  .brand{padding:0 0 0 16px}
-  .brand .word{font-size:17px;letter-spacing:.38em}
-  .nav{gap:6px;padding:9px 14px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-  .nav::-webkit-scrollbar{display:none}
-  .nav a{flex:none;display:inline-flex;align-items:center;height:36px;padding:0 15px;border:1px solid var(--hair);border-radius:999px;font-size:14.5px;line-height:1}
-  .nav a.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-  html.dkb-in-app .brand{display:none}
-  .bar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;align-items:center;gap:8px;padding:10px 14px}
-  .bar::-webkit-scrollbar{display:none}
-  .bar .field{flex:none;width:auto}
-  .bar .field>label{display:none}
-  .bar .field select{width:auto;min-height:36px;padding:5px 30px 5px 11px;font-size:14px;border-radius:999px}
-  .bar .field .row{flex-wrap:nowrap}
-  .bar .field .row input[type=date]{min-height:36px;font-size:14px;flex:none;width:auto}
-  .bar-actions{flex:none;flex-wrap:nowrap;margin-left:0;align-items:center;gap:8px}
-  #bDefault{display:none}
-  .bar .btn,.bar .menu>summary{min-height:36px;padding:5px 14px;font-size:14px;border-radius:999px}
-  .menu-list{position:fixed;left:12px;right:12px;top:auto;bottom:12px;min-width:0;z-index:60;padding:8px;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.22)}
-  .menu-list button{padding:14px 12px;font-size:16px}
-  .menu[open]::before{content:"";position:fixed;inset:0;background:rgba(0,0,0,.28);z-index:59}
-  .drawer{width:100vw}
-  .drawer-in{padding:18px 16px 56px}
+  .cxrow{grid-template-columns:1fr;gap:2px}
+  .cxrow .rs{text-align:left;margin-top:4px}
+  .cxwin{padding-right:20px}
+  .cxpin{position:static;margin-bottom:6px}
+  .cxsug{grid-template-columns:1fr}
+  .cxfilters input[type=text]{min-width:0;width:100%}
+  .cxfilters select{max-width:100%}
 }
-@media (max-width:560px){
-  .content{padding:18px 14px 72px}
-  h1.hero{font-size:25px;line-height:1.22;margin:6px 0 12px}
-  h2.sec{font-size:23px;line-height:1.25}
-  .tiles{gap:8px;margin:16px 0 6px}
-  .tile .tv{font-size:23px}
-  .pctl{gap:8px;font-size:13px;padding:0 8px}
-  .pctl button{padding:6px 10px;font-size:13px}
-}
+@media print{ body.p-report .cxpin{-webkit-print-color-adjust:exact;print-color-adjust:exact} }
+
+/* exact detail, opened step by step */
+.cxparts>li{padding:0}
+.cxpart>summary,.cxev>summary,.cxperf>summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;padding:10px 0 10px 22px;position:relative}
+.cxpart>summary::-webkit-details-marker,.cxev>summary::-webkit-details-marker,.cxperf>summary::-webkit-details-marker{display:none}
+.cxpart>summary::before,.cxev>summary::before,.cxperf>summary::before{content:"";position:absolute;left:4px;top:16px;width:6px;height:6px;border-right:1.5px solid var(--ink2);border-bottom:1.5px solid var(--ink2);transform:rotate(-45deg);transition:transform .15s}
+.cxpart[open]>summary::before,.cxev[open]>summary::before,.cxperf[open]>summary::before{transform:rotate(45deg);top:13px}
+.cxpart>summary:focus-visible,.cxev>summary:focus-visible,.cxperf>summary:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.cxpart>summary .pt{font-size:15px;flex-basis:100%}
+.cxpart>summary .pm{font-size:12.5px;color:var(--muted)}
+.cxdeep{padding:0 0 12px 22px}
+.cxev{border-top:1px solid var(--hair)}
+.cxev>summary{padding:8px 0 8px 22px}
+.cxev>summary .et{font-size:14px;flex-basis:100%}
+.cxev>summary .em{font-size:12px;color:var(--muted)}
+.cxevin{padding:0 0 10px 22px}
+.cxfr{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 14px;padding:8px 0;border-top:1px dashed var(--hair);font-size:14px}
+.cxfr:first-child{border-top:0}
+.cxfr .fl{color:var(--muted);font-size:13px}
+.cxfr .was{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--gray)}
+.cxfr .to{color:var(--muted);margin:0 8px;font-size:12.5px}
+.cxfr .now{color:var(--ink)}
+.cxfr .fm{font-size:12.5px;color:var(--muted);margin-top:4px}
+.cxit{display:flex;gap:10px;align-items:flex-start;margin:4px 0}
+.cxit .tag{flex:none;font-size:11px;letter-spacing:.06em;text-transform:uppercase;border-radius:3px;padding:2px 6px;margin-top:2px;border:1px solid var(--rule);color:var(--ink2);background:#fff}
+.cxit.add .tag{border-color:var(--ink);color:var(--ink)}
+.cxit.rem{color:var(--muted)}
+.cxit.rem .cxquote{text-decoration:line-through;text-decoration-color:var(--gray)}
+.cxquote{color:inherit}
+.cxmedia{display:inline-flex;gap:12px;align-items:flex-start}
+.cxthumb{width:120px;max-height:90px;object-fit:cover;border-radius:4px;border:1px solid var(--hair);background:var(--shade2);display:block}
+.cxmt{display:flex;flex-direction:column;gap:2px;font-size:13px}
+.cxmt .sz{color:var(--muted);font-size:12px}
+.cxlines{margin:4px 0;padding-left:18px;font-size:14px;color:var(--ink2)}
+.cxperf{border-top:1px solid var(--rule);margin-top:18px}
+.cxperf>summary{font-family:var(--serif);font-size:20px;padding:14px 0 12px 22px}
+.cxperf>summary::before{top:24px}
+.cxperf[open]>summary::before{top:21px}
+.cxperfin{padding:0 0 12px}
+.cxassets{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:8px}
+.cxasset{border:1px solid var(--hair);border-radius:8px;padding:12px 14px;background:#fff;display:flex;flex-direction:column;gap:8px;font-size:14px}
+.cxasset .aft{font-size:12px;color:var(--muted)}
+.cxasset .am{font-size:12.5px;color:var(--ink2)}
+.cxasset .cxchips{margin:0}
+@media (max-width:900px){ .cxfr{grid-template-columns:1fr} .cxthumb{width:96px} }
+@media print{ .cxpart>summary::before,.cxev>summary::before{display:none} }
+.cxadt td{white-space:nowrap;vertical-align:top}
+.cxadt td.l{white-space:normal;min-width:200px}
+.cxadt .was2{color:var(--muted)}
+.cxadt .to{color:var(--muted);margin:0 6px;font-size:12px}
 </style>
 </head>
 <body>
@@ -431,6 +612,7 @@ table.t{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:
         <a href="#" data-view="report" data-sec="s-spend">Ad Spend</a>
         <a href="#" data-view="report" data-sec="s-results">Results</a>
         <a href="#" data-view="report" data-sec="s-wins">What Went Well</a>
+        <a href="#" data-view="report" data-sec="s-changes">Changes That Paid Off</a>
         <a href="#" data-view="report" data-sec="s-limits">Limited Results</a>
         <a href="#" data-view="report" data-sec="s-recs">Recommendations</a>
       </div>
@@ -457,6 +639,7 @@ table.t{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:
             <button type="button" data-act="pdfSlides">Slides as PDF</button>
             <button type="button" data-act="pdfReport">Full report as PDF</button>
             <button type="button" data-act="csv">Communities as CSV</button>
+            <button type="button" data-act="csvChanges">Changes as CSV</button>
             <button type="button" data-act="refresh">Refresh data from Google Ads</button>
           </div>
         </details>
@@ -473,8 +656,7 @@ table.t{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:
 </div>
 <div id="printArea"></div>
 <div class="tip" id="tip" role="status"></div>
-<script src="../kit/kit.js"></script>
-<script src="mock.js"></script>
+<iframe id="demoServer" src="server.html" title="Sample server" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;border:0;left:-9999px;top:0;visibility:hidden"></iframe>
 <script>
 /* Vertex Google Ads Performance Review \u00B7 client */
 var S = {
@@ -763,6 +945,7 @@ function applyAi() {
   setText('aiWins', a && a.wins ? a.wins : R.copy.wins);
   setText('aiLimits', a && a.limits ? a.limits : R.copy.limits);
   setText('aiRecs', a && a.recs ? a.recs : R.copy.recs);
+  setText('aiChanges', a && a.changes ? a.changes : (R.copy.changes || ''));
   var n = $('aiNote'); if (n) n.innerHTML = aiNoteHtml();
 }
 function aiNoteHtml() {
@@ -838,7 +1021,7 @@ function bannersHtml(R) {
 }
 function renderReport() {
   var R = S.rep;
-  setContent(rangeLine(R) + bannersHtml(R) + secGlance(R) + secSpend(R) + secResults(R) + secWins(R) + secLimits(R) + secRecs(R) +
+  setContent(rangeLine(R) + bannersHtml(R) + secGlance(R) + secSpend(R) + secResults(R) + secWins(R) + secChanges(R) + secLimits(R) + secRecs(R) +
     '<p class="tiny">Conversions can take a few days to be counted, so the most recent days may still rise. Months marked with an asterisk are partial. Data is read from Google Ads; nothing in this report changes the accounts.</p>');
   drawReportCharts(R);
   applyAi();
@@ -856,7 +1039,7 @@ function secGlance(R) {
   if (R.glance && R.glance.length) {
     h += '<div class="subhead">Highlights</div><div class="cards three">' + R.glance.map(function (w, i) { return winCard(w, i === 0); }).join('') + '</div>';
   }
-  h += statusStrip(R) + '</section>';
+  h += cxGlanceLine(R) + statusStrip(R) + '</section>';
   return h;
 }
 function statusStrip(R) {
@@ -993,7 +1176,7 @@ function isLine(R) {
 }
 function secResults(R) {
   var h = '<section class="rep" id="s-results"><div class="eyebrow">Results</div><h2 class="sec">What the spend produced</h2>' +
-    '<p class="intro">From first look to lead: impressions people saw, clicks they made and the conversions that followed.</p>' + funnelHtml(R);
+    '<p class="intro">From first look to lead: impressions people saw, clicks they made and the conversions that followed.</p>' + funnelHtml(R) + milestoneHtml(R);
   h += chartCard('chConv', 'Conversions by month', legend2(R), monthsTable(R, 'conv'), hasPartial(R) ? '* Partial month' : '');
   h += chartCard('chCpa', 'Cost per conversion by month', legend2(R, true), monthsTable(R, 'cpa'), 'Lower is better.' + (hasPartial(R) ? ' * Partial month' : ''));
   if (R.movers) h += chartCard('chMovers', 'Biggest movers in conversions', moversLegend(), moversTable(R), 'Change in conversions against ' + esc(R.range.cmpName) + '.');
@@ -1122,16 +1305,29 @@ function axisAndMarker(o, c, w, h, pl, pr, pt, ph, sc, band, n) {
   for (i = 0; i < n; i++) {
     if (i % step === 0) o.push('<text x="' + r1(pl + i * band + band / 2) + '" y="' + (h - 9) + '" class="ax" text-anchor="middle">' + esc(c.labels[i]) + '</text>');
   }
+  var pinDots = [];
+  if (c.pins && c.pins.length) {
+    var per = {}, seen = {};
+    c.pins.forEach(function (p) { per[p.i] = (per[p.i] || 0) + 1; });
+    c.pins.forEach(function (p) {
+      if (p.i < 0 || p.i >= n) return;
+      var k = seen[p.i] || 0; seen[p.i] = k + 1;
+      var px = pl + p.i * band + band / 2 + (k - (per[p.i] - 1) / 2) * 21, py = 13;
+      o.push('<line class="pinl" x1="' + r1(px) + '" x2="' + r1(px) + '" y1="' + (py + 9) + '" y2="' + (pt + ph) + '"/>');
+      pinDots.push('<circle class="pinc" cx="' + r1(px) + '" cy="' + py + '" r="9" data-tip="' + esc(p.tip || '') + '"/><text class="pint" x="' + r1(px) + '" y="' + (py + 4) + '" text-anchor="middle">' + p.n + '</text>');
+    });
+  }
   if (c.marker > 0 && c.marker < n) {
     var mx = pl + c.marker * band, right = mx > w - 170;
     o.push('<line class="mkline" x1="' + r1(mx) + '" x2="' + r1(mx) + '" y1="' + (pt - 12) + '" y2="' + (pt + ph) + '"/>');
-    o.push('<text class="mktext" x="' + r1(right ? mx - 6 : mx + 6) + '" y="' + (pt - 16) + '" text-anchor="' + (right ? 'end' : 'start') + '">' + esc(c.markerText || '') + '</text>');
+    o.push('<text class="mktext' + (pinDots.length ? ' halo' : '') + '" x="' + r1(right ? mx - 6 : mx + 6) + '" y="' + (pt - 16) + '" text-anchor="' + (right ? 'end' : 'start') + '">' + esc(c.markerText || '') + '</text>');
   }
+  o.push(pinDots.join(''));
 }
 function colSvg(w, c) {
   var n = c.labels.length;
   if (!n) return '<div class="empty">No monthly data in this range.</div>';
-  var h = c.h || 260, pl = 56, pr = 10, pt = 34, pb = 30, pw = w - pl - pr, ph = h - pt - pb, band = pw / n;
+  var h = c.h || 260, pl = 56, pr = 10, pt = c.pins && c.pins.length ? 58 : 34, pb = 30, pw = w - pl - pr, ph = h - pt - pb, band = pw / n;
   var two = !!c.b, sc = scaleOf(c.a.concat(c.b || []));
   var bw = Math.max(2, Math.min(24, two ? (band - 10) / 2 : band - 10));
   var o = ['<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="' + esc(c.title || 'Chart') + '">'];
@@ -1157,7 +1353,7 @@ function colSvg(w, c) {
 function lineSvg(w, c) {
   var n = c.labels.length;
   if (!n) return '<div class="empty">No monthly data in this range.</div>';
-  var h = c.h || 240, pl = 56, pr = 14, pt = 34, pb = 30, pw = w - pl - pr, ph = h - pt - pb, band = pw / n;
+  var h = c.h || 240, pl = 56, pr = 14, pt = c.pins && c.pins.length ? 58 : 34, pb = 30, pw = w - pl - pr, ph = h - pt - pb, band = pw / n;
   var sc = scaleOf(c.a.concat(c.b || []));
   var o = ['<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="' + esc(c.title || 'Chart') + '">'];
   axisAndMarker(o, c, w, h, pl, pr, pt, ph, sc, band, n);
@@ -1289,11 +1485,13 @@ function mixCfg(R, extra) {
   return cfg;
 }
 function drawReportCharts(R) {
-  chart($('chSpend'), 'col', monthCfg(R, 'spend', { title: 'Spend by month', peakText: moneyK }));
+  var mk = cxMarker(R);
+  chart($('chSpend'), 'col', monthCfg(R, 'spend', { title: 'Spend by month', peakText: moneyK, marker: mk.marker, markerText: mk.markerText }));
   chart($('chMix'), 'hbar', mixCfg(R));
-  chart($('chConv'), 'col', monthCfg(R, 'conv', { title: 'Conversions by month', peakText: num }));
-  chart($('chCpa'), 'line', monthCfg(R, 'cpa', { title: 'Cost per conversion by month', h: 230 }));
+  chart($('chConv'), 'col', monthCfg(R, 'conv', { title: 'Conversions by month', peakText: num, marker: mk.marker, markerText: mk.markerText }));
+  chart($('chCpa'), 'line', monthCfg(R, 'cpa', { title: 'Cost per conversion by month', h: 230, marker: mk.marker, markerText: mk.markerText }));
   if (R.movers) chart($('chMovers'), 'delta', moversCfg(R));
+  if ($('chPins')) chart($('chPins'), 'col', monthCfg(R, 'conv', { title: 'When the changes landed', peakText: num, pins: cxPins(R), marker: mk.marker, markerText: mk.markerText }));
 }
 function moversCfg(R, extra) {
   var rows = moversRows(R);
@@ -1360,7 +1558,7 @@ function commTableHtml() {
   var sp = 0, cv = 0;
   list.forEach(function (c) {
     sp += c.cur.spend; cv += c.cur.conv;
-    h += '<tr class="click" data-open="' + esc(c.id) + '"><td class="l"><span class="nm">' + esc(c.name) + '</span>' + (c.note ? '<div class="meta">Has a context note</div>' : '') + '</td>' +
+    h += '<tr class="click" data-open="' + esc(c.id) + '"><td class="l"><span class="nm">' + esc(c.name) + '</span>' + cxCommMeta(c) + '</td>' +
       '<td>' + c.tier + '</td><td class="l">' + esc(c.statusLabel) + '</td><td>' + money(c.cur.spend) + '</td><td>' + chip(c.chg.spend, null) + '</td>' +
       '<td>' + num(c.cur.conv) + '</td><td>' + chip(c.chg.conv, favOf('conv', c.chg.conv)) + '</td><td>' + money(c.cur.cpa) + '</td><td>' + chip(c.chg.cpa, favOf('cpa', c.chg.cpa)) + '</td>' +
       '<td>' + rate(c.cur.ctr) + '</td><td>' + rate(c.cur.cvr) + '</td><td>' + share(c.cur.isB) + '</td><td>' + share(c.cur.isR) + '</td></tr>';
@@ -1405,13 +1603,15 @@ function openDrawer(id, focusNote) {
     var cls = d.good ? 'good' : (d.bad ? 'weak' : 'neutral');
     return '<li style="display:flex;gap:8px"><span class="chip ' + cls + '"><i class="mk" aria-hidden="true"></i></span><span>' + esc(d.text) + '</span></li>';
   }).join('') + '</ul>' : '<p class="help">No single metric moved enough to call out.</p>';
+  var cl = ((R.changes && R.changes.list) || []).filter(function (b) { return b.a === c.id; });
+  if (cl.length) h += '<div class="subhead">Changes we made in this period</div><ul class="cxmini">' + cl.slice(0, 14).map(function (b) { return '<li><button class="link" type="button" data-act="cxOpen" data-id="' + esc(b.id) + '" data-back="' + esc(c.id) + '">' + esc(cxLabel(b.f) + ': ' + b.ti) + '</button>' + cxResChip(b.r) + '</li>'; }).join('') + '</ul>' + (cl.length > 14 ? '<p class="help">' + (cl.length - 14) + ' more on the Context page.</p>' : '');
   h += '<div class="chart-card"><div class="chart-head"><h3>Conversions by month</h3>' + legend2(R) + '</div><div class="chart" id="dChart"></div></div>';
   h += '<div class="subhead">Campaigns</div><div class="tw"><table class="t"><thead><tr><th class="l">Campaign</th><th>Spend ' + cu + '</th><th>' + cn + '</th><th>Conv. ' + cu + '</th><th>' + cn + '</th><th>Cost per conv.</th></tr></thead><tbody>' +
     (c.camps.length ? c.camps.map(function (k) {
       return '<tr><td class="l"><span class="nm">' + esc(k.name) + '</span><div class="meta">' + esc(k.typeLabel) + (k.status && k.status !== 'ENABLED' ? ' &middot; ' + esc(k.status.charAt(0) + k.status.slice(1).toLowerCase()) : '') + '</div></td>' +
         '<td>' + money(k.cur.spend) + '</td><td>' + money(k.cmp.spend) + '</td><td>' + num(k.cur.conv) + '</td><td>' + num(k.cmp.conv) + '</td><td>' + money(k.cur.cpa) + '</td></tr>';
     }).join('') : '<tr><td class="l" colspan="6">No campaign activity in either period.</td></tr>') + '</tbody></table></div>';
-  if (c.events && c.events.length) {
+  if (c.events && c.events.length && !cl.length) {
     h += '<div class="subhead">Context entries</div><ul class="why">' + c.events.map(function (e) { return '<li>' + esc(e.dateLabel) + ': ' + esc(e.text) + '</li>'; }).join('') + '</ul>';
   }
   h += '<div class="subhead">Context note</div>';
@@ -1455,42 +1655,6 @@ function saveNote() {
   }, function (m) { $('noteMsg').textContent = m; });
 }
 
-/* ---------------- context ---------------- */
-function renderContext() {
-  setContent('<div class="loading"><h2>Loading context</h2></div>');
-  call('apiGetContext', [], function (ctx) { S.context = ctx; drawContext(); }, function (m) { setContent(errPanel('Context could not load', m, false)); });
-}
-function drawContext() {
-  var C = S.context, admin = C.admin, b = S.boot;
-  var h = '<section class="rep"><div class="eyebrow">Context</div><h2 class="sec">What changed this year</h2>' +
-    '<p class="intro">Launches, pauses, budget moves and tracking changes. Entries that fall inside the selected periods appear in the report and the slides, so a change in the numbers is read in context.</p>';
-  if (admin) {
-    h += '<div class="panel noprint"><h3>Add an entry</h3><div class="grid2">' +
-      '<div class="field"><label for="evDate">Date</label><input type="date" id="evDate" max="' + esc(b.today) + '"></div>' +
-      '<div class="field"><label for="evAcct">Community</label><select id="evAcct"><option value="all">All communities</option>' +
-      b.communities.map(function (c) { return '<option value="' + esc(c.id) + '">' + esc(c.name) + '</option>'; }).join('') + '</select></div></div>' +
-      '<div class="field" style="margin-top:12px"><label for="evText">What changed</label><input type="text" id="evText" maxlength="300" placeholder="For example: Conversion tracking moved to the new GTM container"></div>' +
-      '<div class="formrow"><button class="btn solid" type="button" data-act="addEvent">Add entry</button><span class="status-msg" id="evMsg"></span></div></div>';
-  }
-  h += C.events.length ? '<div class="tw"><table class="t"><thead><tr><th class="l">Date</th><th class="l">Community</th><th class="l">What changed</th>' + (admin ? '<th></th>' : '') + '</tr></thead><tbody>' +
-    C.events.map(function (e) {
-      return '<tr><td class="l">' + esc(e.dateLabel) + '</td><td class="l">' + esc(e.community) + '</td><td class="l">' + esc(e.text) + '</td>' +
-        (admin ? '<td><button class="link" type="button" data-act="delEvent" data-id="' + esc(e.id) + '">Remove</button></td>' : '') + '</tr>';
-    }).join('') + '</tbody></table></div>' : '<div class="empty">No entries yet.' + (admin ? ' Add the changes that shaped this year, such as new campaigns, paused communities or tracking updates.' : '') + '</div>';
-  h += '<div class="subhead">Community notes</div>' + (C.notes.length ? '<div class="tw"><table class="t"><thead><tr><th class="l">Community</th><th class="l">Note</th><th class="l">Saved</th></tr></thead><tbody>' +
-    C.notes.map(function (n) { return '<tr><td class="l">' + esc(n.community) + '</td><td class="l">' + esc(n.text) + '</td><td class="l">' + esc(n.at || '') + '</td></tr>'; }).join('') + '</tbody></table></div>'
-    : '<div class="empty">No community notes yet. Add one from any community\u2019s detail view.</div>');
-  setContent(h + '</section>');
-}
-function addEvent() {
-  var e = { date: $('evDate').value, acct: $('evAcct').value, text: $('evText').value };
-  $('evMsg').textContent = 'Saving...';
-  call('apiAddEvent', [e], function (ctx) { S.context = ctx; S.stale = true; drawContext(); setText('evMsg', 'Added.'); }, function (m) { setText('evMsg', m); });
-}
-function delEvent(id) {
-  call('apiDeleteEvent', [id], function (ctx) { S.context = ctx; S.stale = true; drawContext(); });
-}
-
 /* ---------------- next year ideas ---------------- */
 function renderIdeas() {
   setContent('<div class="loading"><h2>Loading the board</h2></div>');
@@ -1519,6 +1683,7 @@ function drawIdeas() {
     '<div class="field"><label for="iAcct">Community</label><select id="iAcct"><option value="all">All communities</option>' + b.communities.map(function (c) { return '<option value="' + esc(c.id) + '">' + esc(c.name) + '</option>'; }).join('') + '</select></div>' +
     '</div><div class="field" style="margin-top:12px"><label for="iDetail">Detail (optional)</label><input type="text" id="iDetail" maxlength="500" placeholder="What would we run, and what should it do for us?"></div>' +
     '<div class="formrow"><button class="btn solid" type="button" data-act="addIdea">Add to the board</button><span class="status-msg" id="iMsg"></span></div></div>';
+  h += '<div id="ideaSuggest" class="noprint"></div>';
   h += '<div class="ideas-grid">';
   if (buckets[0].length) h += '<div class="mcard any"><h3>Any time<span class="cnt">' + buckets[0].length + (buckets[0].length === 1 ? ' idea' : ' ideas') + '</span></h3><div class="ideas">' + buckets[0].map(function (i) { return ideaItem(i, d); }).join('') + '</div></div>';
   for (var mm = 1; mm <= 12; mm++) {
@@ -1528,6 +1693,7 @@ function drawIdeas() {
   }
   h += '</div></section>';
   setContent(h);
+  ideaSuggestLoad();
 }
 function addIdea() {
   var o = { title: $('iTitle').value, detail: $('iDetail').value, month: $('iMonth').value, cat: $('iCat').value, acct: $('iAcct').value };
@@ -1570,11 +1736,11 @@ function drawSettings() {
   var st = S.settings, sec = st.secrets || {};
   var h = '<section class="rep"><div class="eyebrow">Settings</div><h2 class="sec">Report settings</h2>';
   if (!S.boot.connected || !S.boot.accounts) {
-    h += '<div class="banner"><span class="t">First time setup</span>Copy the same values SuperDash uses into Connection and click Save settings. Then click Find accounts, choose the communities to include and save again. The report opens once at least one community is selected.</div>';
+    h += '<div class="banner"><span class="t">First time setup</span>Copy the same values the other ads tools use into Connection and click Save settings. Then click Find accounts, choose the communities to include and save again. The report opens once at least one community is selected.</div>';
   }
   h += '<div class="panel"><h3>Connection</h3><p class="help">Read only. These keys stay on the server and are never shown again after saving.</p><div class="grid2">' +
     textField('sManager', 'Manager account ID', st.managerId, 'text', '10 digits, dashes are fine.') +
-    textField('sApi', 'API version', st.apiVersion, 'text', 'Same as SuperDash, for example v25.') +
+    textField('sApi', 'API version', st.apiVersion, 'text', 'Same as the other ads tools, for example v25.') +
     secretField('sDev', 'Developer token', sec.dev) + secretField('sCid', 'OAuth client ID', sec.cid) +
     secretField('sCsec', 'OAuth client secret', sec.csec) + secretField('sRt', 'Refresh token', sec.rt) +
     '</div><div class="formrow"><button class="btn" type="button" data-act="testConn">Save and test connection</button><span class="status-msg" id="connMsg"></span></div></div>';
@@ -1584,6 +1750,9 @@ function drawSettings() {
     '</div><div class="formrow"><button class="btn" type="button" data-act="testAi">Save and test Claude</button><span class="status-msg" id="aiMsg"></span></div></div>';
   h += '<div class="panel"><h3>Report</h3><div class="grid2">' +
     textField('sTitle', 'Report title', st.title) + textField('sOwner', 'Presenter name', st.ownerName) + textField('sRole', 'Presenter team', st.ownerRole) +
+    textField('sMsDate', 'Milestone date', st.tenureStart || '', 'date', 'Marks the monthly charts and adds a before and after comparison to Results.') +
+    textField('sMsLabel', 'Milestone label', st.milestoneLabel || '', 'text', 'For example: Since March 2026. Leave empty to use the month.') +
+    '<div class="field"><span class="flabel">Milestone</span><div><label class="check"><input type="checkbox" id="sMsOn"' + (st.milestoneOn === false ? '' : ' checked') + '> Show the milestone</label></div></div>' +
 
     '<div class="field"><label for="sPrimary">Efficiency metric</label><select id="sPrimary"><option value="cpa"' + (st.primary !== 'cpv' ? ' selected' : '') + '>Cost per conversion</option><option value="cpv"' + (st.primary === 'cpv' ? ' selected' : '') + '>Cost / conv. value</option></select></div>' +
     textField('sTarget', 'Target cost per conversion ($)', st.targetCpa || '', 'number', 'Optional. Shown against the At a Glance tile.', ' min="0" step="0.01"') +
@@ -1596,6 +1765,7 @@ function drawSettings() {
     '<div class="grid2" style="margin-bottom:14px">' + textField('sTn1', 'Tier 1 name', tnm[0]) + textField('sTn2', 'Tier 2 name', tnm[1]) + textField('sTn3', 'Tier 3 name', tnm[2]) + '</div>' +
     '<div class="formrow" style="margin-top:0;margin-bottom:10px"><button class="btn" type="button" data-act="findAccts">Find accounts</button><span class="status-msg" id="acctMsg"></span></div>' +
     '<div class="tw"><table class="t"><thead><tr><th class="l">Include</th><th class="l">Google Ads account</th><th class="l">Display name</th><th class="l">Tier</th><th class="l">ID</th></tr></thead><tbody id="acctBody">' + acctRows(st.accounts || []) + '</tbody></table></div></div>';
+  h += '<div class="panel"><h3>Change history</h3><p class="help">Changes from Google Ads and the imported change history, each measured on its community. The Context page shows them all.</p><div id="chPanel"><p class="help">Loading...</p></div></div>';
   h += '<div class="panel"><h3>People</h3><div class="grid2">' +
     '<div class="field"><label for="sAdmins">Admins</label><textarea id="sAdmins" placeholder="name@vertex.example">' + esc((st.admins || []).join('\n')) + '</textarea><div class="help">Admins can change settings, notes and context. ' + esc(st.owner || 'The owner') + ' is always an admin.</div></div>' +
     '<div class="field"><label for="sViewers">Viewers</label><textarea id="sViewers" placeholder="Leave empty so anyone at Vertex can view">' + esc((st.viewers || []).join('\n')) + '</textarea><div class="help">Leave empty to let anyone at Vertex open the report.</div></div>' +
@@ -1603,6 +1773,7 @@ function drawSettings() {
   h += '<div class="panel"><h3>Data</h3><p class="help">Results are cached for six hours. Clearing makes the next load read fresh numbers from Google Ads.</p><div class="formrow" style="margin-top:0"><button class="btn" type="button" data-act="clearCache">Clear cached data</button><span class="status-msg" id="cacheMsg"></span></div></div>';
   h += '<div class="formrow"><button class="btn solid" type="button" data-act="saveSettings">Save settings</button><span class="status-msg" id="saveMsg"></span></div></section>';
   setContent(h);
+  chPanelLoad();
 }
 function readAccounts() {
   var rows = document.querySelectorAll('#acctBody tr[data-acct]'), out = [], byId = {};
@@ -1616,7 +1787,8 @@ function readAccounts() {
 function collectSettings() {
   var o = {
     managerId: $('sManager').value, apiVersion: $('sApi').value, model: $('sModel').value, aiOn: $('sAiOn').checked,
-    title: $('sTitle').value, ownerName: $('sOwner').value, ownerRole: $('sRole').value, 
+    title: $('sTitle').value, ownerName: $('sOwner').value, ownerRole: $('sRole').value,
+    tenureStart: $('sMsDate').value, milestoneLabel: $('sMsLabel').value, milestoneOn: $('sMsOn').checked,
     tierNames: [$('sTn1').value, $('sTn2').value, $('sTn3').value],
     primary: $('sPrimary').value, targetCpa: $('sTarget').value, minSpend: $('sMinSpend').value, minConv: $('sMinConv').value,
     zeroConvSpend: $('sZero').value, admins: $('sAdmins').value, viewers: $('sViewers').value, accounts: readAccounts(), secrets: {}
@@ -1689,6 +1861,15 @@ function buildSlides() {
   }
   var rw = reasonList('wins');
   if (rw.length) add('What Went Well', 'Why it went well', reasonSlide(rw));
+  var cw = (R.changes && R.changes.wins) || [], cwk = ((R.changes && R.changes.weeks) || 4) * 7;
+  if (cw.length) {
+    add('Changes That Paid Off', 'What we changed, and what it did', '<p class="s-lede">Each change measured over the ' + cwk + ' days after it, against the communities that were left alone over the same days.</p><div class="s-cards short' + (cw.length <= 3 ? ' tall' : '') + (Math.min(cw.length, 4) === 3 ? ' n3' : '') + '">' + cw.slice(0, 4).map(function (w, i) {
+      var r = w.r, unit = r.bs === 'conv' ? 'conversions' : 'clicks';
+      return '<div class="s-card' + (i === 0 ? ' lead' : '') + '"><div class="eyebrow">' + (i + 1) + ' \u00B7 ' + esc(cxLabel(w.f, w.t)) + ' \u00B7 ' + esc(w.cn) + '</div><h3>' + esc(w.ti) + '</h3><div class="metric"><span class="mv">' + esc(r.how === 'saved' ? money(r.sv) : cxSigned(r.lv)) + '</span><span class="ml">' + esc(r.how === 'saved' ? 'spend saved' : unit + ' against the comparison') + '</span></div>' + (cw.length <= 3 ? cxBars(w, true) : '') + '<p class="w">' + esc(cxProofLine(w)) + '</p></div>';
+    }).join('') + '</div>');
+    add('Changes That Paid Off', 'When the changes landed', '<div class="s-cols"><div><ol class="s-pins">' + cw.slice(0, 8).map(function (w, i) { return '<li><span class="pn">' + (i + 1) + '</span><span>' + esc(w.ti) + '<br><span class="pm">' + esc(cxLabel(w.f, w.t) + ' \u00B7 ' + w.cn + ' \u00B7 ' + (w.r.how === 'saved' ? money(w.r.sv) + ' saved' : cxSigned(w.r.lv))) + '</span></span></li>'; }).join('') + '</ol></div>' +
+      '<div><div class="chart-head"><h3>Conversions by month</h3>' + legend2(R) + '</div><div class="chart">' + colSvg(740, monthCfg(R, 'conv', { h: 420, tip: null, peakText: num, pins: cxPins(R), marker: cxMarker(R).marker, markerText: cxMarker(R).markerText })) + '</div></div></div>');
+  }
   if (R.limits.length) {
     add('Limited Results', 'Where spend did not produce the results we expected', '<div class="s-lim">' + R.limits.slice(0, 3).map(function (l) {
       return '<div class="s-card"><div class="eyebrow">' + esc(l.scope) + '</div><h3>' + esc(l.title) + '</h3><div class="lh">' + esc(l.headline) + '</div>' +
@@ -1721,7 +1902,7 @@ function buildSlides() {
   return list.map(function (s, ix) {
     if (s.raw) return s.raw;
     return '<div class="slide"><div class="shead"><div class="eyebrow">' + esc(s.eyebrow) + '</div><h2' + slideTitleClass(s.title) + '>' + esc(s.title) + '</h2></div><div class="sbody">' + s.body + '</div>' +
-      '<div class="sfoot"><span>Vertex \u00B7 ' + esc(R.meta.title) + ' \u00B7 ' + esc(R.range.curLabel) + '</span><span>' + (ix + 1) + ' / ' + total + '</span></div></div>';
+      '<div class="sfoot"><span>VERTEX \u00B7 ' + esc(R.meta.title) + ' \u00B7 ' + esc(R.range.curLabel) + '</span><span>' + (ix + 1) + ' / ' + total + '</span></div></div>';
   });
 }
 function reasonSlide(list) {
@@ -1793,6 +1974,868 @@ function downloadCsv() {
   document.body.appendChild(a); a.click(); a.parentNode.removeChild(a);
 }
 
+/* ---------------- changes: what changed, and what it did ---------------- */
+var CX_CATS = ['Budget', 'Bidding', 'Bids', 'Keywords', 'Negatives', 'Ads', 'Assets', 'Targeting', 'Landing page', 'Tracking', 'Status', 'Structure', 'Settings', 'Other'];
+var CX_SRC = { api: 'From Google Ads', sum: 'Google Ads summary', csv: 'Imported history', man: 'Context entry' };
+var CX_CONF = { strong: 'Strong evidence', likely: 'Clear result', possible: 'Early signs', enough: 'No clear change', thin: 'Not clear yet' };
+var CX_RES = [['', 'Any result'], ['helped', 'Helped'], ['hurt', 'Hurt'], ['mixed', 'Mixed'], ['flat', 'No clear change'], ['early', 'Too early'], ['none', 'Not measured yet']];
+function cxState() {
+  if (!S.cxs) S.cxs = { tab: 'wins', range: 'report', acct: '', cat: '', res: '', src: '', q: '', minor: false, auto: false, early: false, noteFor: '', editEv: '', confirm: '' };
+  return S.cxs;
+}
+function cxLabel(a, b) {
+  if (!a) return '';
+  var A = a.split('-'), B = (b || a).split('-'), ma = MON[+A[1] - 1], mb = MON[+B[1] - 1];
+  if (!b || a === b) return ma + ' ' + (+A[2]) + ', ' + A[0];
+  if (A[0] === B[0] && A[1] === B[1]) return ma + ' ' + (+A[2]) + ' \u2013 ' + (+B[2]) + ', ' + A[0];
+  if (A[0] === B[0]) return ma + ' ' + (+A[2]) + ' \u2013 ' + mb + ' ' + (+B[2]) + ', ' + A[0];
+  return ma + ' ' + (+A[2]) + ', ' + A[0] + ' \u2013 ' + mb + ' ' + (+B[2]) + ', ' + B[0];
+}
+function cxN(v) { if (!isNum(v)) return 'n/a'; return Math.abs(v) >= 10 ? commas(v) : (Math.round(v * 10) / 10).toString(); }
+function cxSigned(p) { if (!isNum(p)) return 'n/a'; return (p > 0 ? '+' : (p < 0 ? '-' : '')) + (Math.abs(p) >= 10 ? Math.round(Math.abs(p)) : Math.abs(p).toFixed(1)) + '%'; }
+function cxResKey(b) { var r = b.r; if (!r) return b.mn ? 'minor' : 'none'; if (r.st !== 'measured') return r.st === 'thin' || r.st === 'nodata' ? 'flat' : r.st; return r.v; }
+function cxClaimed(r) { return !!(r && r.st === 'measured' && (r.cf === 'strong' || r.cf === 'likely')); }
+function cxScore(b) { var r = b.r; return r.how === 'saved' ? r.sv / 40 : (r.bs === 'conv' ? r.inc : r.inc / 20); }
+/* items that only repeat the title with their campaign in front become a campaign line */
+function cxItems(ti, it) {
+  var camps = [], rest = [];
+  (it || []).forEach(function (x) {
+    if (x === ti) return;
+    var k = x.length - ti.length - 2;
+    if (k > 0 && x.slice(k) === ': ' + ti) { var c = x.slice(0, k); if (camps.indexOf(c) < 0) camps.push(c); return; }
+    rest.push(x);
+  });
+  return { camps: camps, rest: rest };
+}
+/* one sentence on how a change came out, for messages */
+function cxResSentence(r) {
+  if (!r) return 'It is not measured yet.';
+  if (r.st === 'early') return 'It is too early to measure. The first read is ready on ' + cxLabel(r.ready) + '.';
+  if (r.st !== 'measured') return 'There is too little data around it to measure.';
+  var unit = r.bs === 'conv' ? 'conversions' : 'clicks', eff = r.how === 'saved' ? 'spend about ' + money(r.sv) + ' under the trend' : cxSigned(r.lv) + ' ' + unit + ' against the other communities';
+  if (r.v === 'helped') return cxClaimed(r) ? 'It paid off: ' + eff + '.' : 'Early signs that it helped: ' + eff + '.';
+  if (r.v === 'hurt') return 'It looks to have hurt: ' + (r.how === 'wasted' ? 'more spend with no more ' + unit : eff) + '.';
+  if (r.v === 'mixed') return 'Mixed: ' + eff + '.';
+  return 'No clear change against the other communities.';
+}
+/* before and after as two bars, with what the comparison expected as a dashed mark */
+function cxBars(w, big) {
+  var r = w.r, money1 = r.how === 'saved' && r.spd && isNum(r.spd[0]) && isNum(r.spd[1]);
+  var b = money1 ? r.spd[0] : r.b, a = money1 ? r.spd[1] : r.af, e = money1 ? r.spd[2] : r.ex;
+  if (!isNum(b) || !isNum(a)) return '';
+  var lab = money1 ? 'Spend a day' : (r.bs === 'conv' ? 'Conversions a day' : 'Clicks a day'), mx = Math.max(b, a, isNum(e) ? e : 0) || 1;
+  var f = function (v) { return money1 ? money(v) : cxN(v); };
+  var row = function (cls, name, v) {
+    return '<div class="br ' + cls + '"><span class="bn">' + name + '</span><span class="tr"><i class="fill" style="width:' + Math.max(1, v / mx * 100).toFixed(1) + '%"></i>' +
+      (cls === 'af' && isNum(e) ? '<i class="exp" style="left:' + Math.min(99.5, e / mx * 100).toFixed(1) + '%"></i>' : '') + '</span><span class="bv">' + esc(f(v)) + '</span></div>';
+  };
+  return '<div class="cxbars' + (big ? ' big' : '') + '" role="img" aria-label="' + esc(lab + ': ' + f(b) + ' before, ' + f(a) + ' after' + (isNum(e) ? ', ' + f(e) + ' expected' : '')) + '"><div class="bl">' + esc(lab) + '</div>' + row('bf', 'Before', b) + row('af', 'After', a) +
+    (isNum(e) ? '<div class="bx"><i></i>' + esc(f(e) + ' expected from ' + (w.a === 'all' ? 'the same weeks a year earlier' : 'the other communities')) + '</div>' : '') + '</div>';
+}
+/* the proof in one line, for slides */
+function cxProofLine(w) {
+  var r = w.r, unit = r.bs === 'conv' ? 'conversions' : 'clicks', cmp = w.a === 'all' ? 'the same weeks a year earlier' : 'the other communities';
+  if (r.how === 'saved') return 'Spend came in about ' + money(r.sv) + ' under the trend, with ' + unit + ' holding at ' + cxN(r.af) + ' a day.';
+  return 'From ' + cxN(r.b) + ' to ' + cxN(r.af) + ' ' + unit + ' a day' + (isNum(r.cc) ? ', while ' + cmp + ' moved ' + cxSigned(r.cc) : '') + '.';
+}
+var CX_GUESS = [
+  ['Tracking', /track|conversion (action|goal)|\bgtm\b|tag manager|\bga4\b|pixel|\btag\b|form fill/i],
+  ['Structure', /rebuil|restructur|new campaigns?\b|launch(ed)? (a |the )?(new )?campaign|new ad groups?|split .*campaign|consolidat|merged/i],
+  ['Landing page', /landing|final url|website|web ?page|page speed/i],
+  ['Negatives', /negative/i],
+  ['Bidding', /bid strategy|bidding|maximi[sz]e (conversions|clicks|conversion value)|target cpa|\btcpa\b|target roas|\btroas\b|manual cpc|enhanced cpc|portfolio/i],
+  ['Budget', /budget|spend cap|daily spend/i],
+  ['Keywords', /keyword|match type|broad match|phrase match|exact match/i],
+  ['Ads', /headline|description|ad copy|\bads?\b|responsive search|\brsa\b|creative/i],
+  ['Assets', /asset|sitelink|callout|structured snippet|image|logo|promotion|extension/i],
+  ['Targeting', /location|radius|\bgeo|\bzip|audience|demographic|targeting|language|ad schedule|dayparting/i],
+  ['Bids', /\bbids?\b|max\.? cpc|\bcpc\b/i],
+  ['Status', /paus|enabl|resum|turned (on|off)|launch|stopp|restart/i],
+  ['Settings', /setting|search partners|display network|device|network/i]
+];
+function cxGuessCat(text) {
+  for (var i = 0; i < CX_GUESS.length; i++) if (CX_GUESS[i][1].test(String(text || ''))) return CX_GUESS[i][0];
+  return 'Other';
+}
+function cxChip(text, cls) { return '<span class="cxc' + (cls ? ' ' + cls : '') + '">' + esc(text) + '</span>'; }
+/* the result of one change, as one short chip */
+function cxResChip(r, minor) {
+  if (minor) return cxChip('Minor edit, not measured', 'mute');
+  if (!r) return cxChip('Not measured yet', 'mute');
+  if (r.st === 'early') return cxChip('Too early' + (r.ready ? ', ready ' + cxLabel(r.ready) : ''), 'mute');
+  if (r.st === 'thin') return cxChip('Too little data', 'mute');
+  if (r.st === 'nodata') return cxChip('No data for these weeks', 'mute');
+  if (r.st !== 'measured') return cxChip('Not measured yet', 'mute');
+  var unit = r.bs === 'conv' ? 'conversions' : 'clicks', conf = r.cf === 'strong' || r.cf === 'likely' ? '' : ', early signs';
+  if (r.v === 'helped') return cxChip(r.how === 'saved' ? 'Helped: saved ' + money(r.sv) + conf : 'Helped: ' + cxSigned(r.lv) + ' ' + unit + conf, 'good');
+  if (r.v === 'hurt') return cxChip(r.how === 'wasted' ? 'Hurt: more spend, no more ' + unit + conf : 'Hurt: ' + cxSigned(r.lv) + ' ' + unit + conf, 'weak');
+  if (r.v === 'mixed') return cxChip('Mixed: ' + cxSigned(r.lv) + ' ' + unit + ', each costing ' + (r.how === 'more_dearer' ? 'more' : 'less'), '');
+  return cxChip('No clear change', 'mute');
+}
+
+/* ---------- loading ---------- */
+function renderContext() {
+  cxBindOnce();
+  if (S.cx && !S.cxStale) { cxDraw(); return; }
+  setContent('<div class="loading"><h2>Loading the change history</h2><p>Reading saved changes and their results.</p></div>');
+  call('apiChangesGet', [], function (d) { S.cx = d; S.cxStale = false; cxDraw(); }, function (m) { setContent(errPanel('The change history could not load', m, false)); });
+}
+function cxReload(msg) {
+  call('apiChangesGet', [], function (d) { S.cx = d; S.cxStale = false; S.cxMsg = msg || ''; S.cxMsgId = ''; S.cxBusy = ''; S.stale = true; if (S.view === 'context') cxDraw(); }, function (m) { S.cxBusy = ''; S.cxErr = m; if (S.view === 'context') cxDraw(); });
+}
+function cxRun(fn, args, label, done) {
+  S.cxBusy = label; S.cxErr = ''; S.cxMsg = ''; cxDraw();
+  call(fn, args || [], function (r) { if (done) done(r); else cxReload(); }, function (m) { S.cxBusy = ''; S.cxErr = m; cxDraw(); });
+}
+function cxRangeOf(st) {
+  var y = S.boot.yesterday;
+  if (st.range === 'report') { var p = null; try { p = S.params || params(); } catch (e) { p = null; } if (p && validD(p.start) && validD(p.end)) return { from: p.start, to: p.end }; return { from: dAdd(y, -364), to: y }; }
+  if (st.range === '90') return { from: dAdd(y, -89), to: y };
+  if (st.range === '365') return { from: dAdd(y, -364), to: y };
+  if (st.range === 'year') return { from: y.slice(0, 4) + '-01-01', to: y };
+  return { from: '0000-00-00', to: '9999-99-99' };
+}
+function cxFiltered(st, ignoreRes) {
+  var D = S.cx, R = cxRangeOf(st), q = String(st.q || '').trim().toLowerCase();
+  return (D.bundles || []).filter(function (b) {
+    if (b.f < R.from || b.f > R.to) return false;
+    if (st.acct && b.a !== st.acct) return false;
+    if (st.cat && b.k.indexOf(st.cat) < 0) return false;
+    if (st.src && b.src.indexOf(st.src) < 0) return false;
+    if (!st.minor && b.mn) return false;
+    if (!st.auto && b.g) return false;
+    if (!ignoreRes && st.res && cxResKey(b) !== st.res) return false;
+    if (q && (b.ti + ' ' + b.cn + ' ' + b.it.join(' ')).toLowerCase().indexOf(q) < 0) return false;
+    return true;
+  });
+}
+function cxWinsOf(st) {
+  return cxFiltered(st, true).filter(function (b) { return !b.g && b.r && b.r.st === 'measured' && b.r.v === 'helped' && (cxClaimed(b.r) || (st.early && b.r.cf === 'possible')); })
+    .sort(function (x, y) { return (cxClaimed(y.r) ? 1 : 0) - (cxClaimed(x.r) ? 1 : 0) || cxScore(y) - cxScore(x); });
+}
+
+/* ---------- the page ---------- */
+function cxDraw() {
+  var D = S.cx, st = cxState(), admin = D && D.admin;
+  if (!D) return renderContext();
+  var open = (D.turns || []).filter(function (t) { return !t.ex; });
+  var wins = cxWinsOf(st), all = cxFiltered(st, false);
+  var h = '<section class="rep"><div class="eyebrow">Context</div><h2 class="sec">What changed, and what it did</h2>' +
+    '<p class="intro">Every change made in Google Ads, measured on its community: the weeks after it against the weeks before, compared with the communities that were left alone over the same days. The season and the market move every community together, so they do not get the credit.</p>';
+  h += '<div class="cxhead"><div class="cxstatus">' + cxStatusLine(D) + '</div>' + (admin ? '<div class="cxacts noprint">' +
+    '<button class="btn solid" type="button" data-act="cxPull"' + (S.cxBusy || !D.drive.ok ? ' disabled' : '') + '>Pull from Google Ads</button>' +
+    '<button class="btn" type="button" data-act="cxImpOpen"' + (S.cxBusy || !D.drive.ok ? ' disabled' : '') + '>Import change history</button>' +
+    '<button class="btn ghost" type="button" data-act="cxMeasure"' + (S.cxBusy || !D.drive.ok ? ' disabled' : '') + '>Measure results</button></div>' : '') + '</div>';
+  if (!D.drive.ok) h += '<div class="banner"><span class="t">One-time step</span>' + (D.drive.auth ? 'The change history is saved in a private Drive folder, which needs one permission from the script owner. Open the Apps Script editor, choose <b>prAuthorize</b> in the function list, click Run and accept. Then reload this page.' : 'The change history could not be read: ' + esc(D.drive.error || '')) + '</div>';
+  if (S.cxBusy) h += '<div class="banner"><span class="t">Working</span>' + esc(S.cxBusy) + '<div class="cxprog"><i style="width:' + (S.cxPct ? Math.round(S.cxPct * 100) : 35) + '%"></i></div></div>';
+  if (S.cxErr) h += '<div class="banner"><span class="t">Something needs attention</span>' + esc(S.cxErr) + ' <button class="link" type="button" data-act="cxClearMsg">Dismiss</button></div>';
+  if (S.cxMsg) h += '<div class="banner"><span class="t">Done</span>' + esc(S.cxMsg) + (S.cxMsgId ? ' <button class="link" type="button" data-act="cxOpen" data-id="' + esc(S.cxMsgId) + '">See the proof</button>' : '') + ' <button class="link" type="button" data-act="cxClearMsg">Dismiss</button></div>';
+  if (D.cfg && D.cfg.note && admin) h += '<div class="banner"><span class="t">Last pull</span>' + esc(D.cfg.note) + '</div>';
+  if (S.cxImp && S.cxImp.open) h += cxImpHtml();
+  var tabs = [['wins', 'Wins', wins.filter(function (b) { return cxClaimed(b.r); }).length], ['timeline', 'Timeline', all.length], ['turns', 'Needs a note', open.length], ['notes', 'Notes', null]];
+  h += '<div class="cxtabs" role="tablist">' + tabs.map(function (t) { return '<button class="cxtab' + (st.tab === t[0] ? ' on' : '') + '" type="button" role="tab" aria-selected="' + (st.tab === t[0]) + '" data-act="cxTab" data-arg="' + t[0] + '">' + esc(t[1]) + (t[2] !== null ? '<span class="n">' + t[2] + '</span>' : '') + '</button>'; }).join('') + '</div>';
+  if (st.tab !== 'notes') h += cxFiltersHtml(st);
+  h += '<div id="cxBody">' + cxBodyHtml() + '</div></section>';
+  setContent(h);
+}
+function cxStatusLine(D) {
+  var c = D.cfg || {}, bits = [];
+  bits.push((D.bundles || []).length + ((D.bundles || []).length === 1 ? ' change' : ' changes') + ' in the history');
+  if (c.lastPull) bits.push('last pulled ' + c.lastPull);
+  bits.push(c.daily ? 'saved from Google Ads every morning' : 'daily saving is off' + (D.admin ? ' (turn it on in Settings)' : ''));
+  if (c.lastMeasure) bits.push('measured ' + c.lastMeasure);
+  return esc(bits.join(' \u00b7 ').replace(/^./, function (x) { return x.toUpperCase(); }) + '.');
+}
+function cxFiltersHtml(st) {
+  var D = S.cx, opt = function (v, l, cur) { return '<option value="' + esc(v) + '"' + (cur === v ? ' selected' : '') + '>' + esc(l) + '</option>'; };
+  var h = '<div class="cxfilters noprint">';
+  h += '<select data-cxf="range" aria-label="Period">' + [['report', 'This report\u2019s period'], ['90', 'Last 90 days'], ['365', 'Last 12 months'], ['year', 'This year'], ['all', 'All saved history']].map(function (o) { return opt(o[0], o[1], st.range); }).join('') + '</select>';
+  h += '<select data-cxf="acct" aria-label="Community"><option value="">All communities</option>' + (D.communities || []).map(function (c) { return opt(c.id, c.name, st.acct); }).join('') + '</select>';
+  if (st.tab === 'turns') return h + '</div>';
+  h += '<select data-cxf="cat" aria-label="Kind of change"><option value="">Every kind</option>' + CX_CATS.map(function (c) { return opt(c, c, st.cat); }).join('') + '</select>';
+  if (st.tab === 'timeline') {
+    h += '<select data-cxf="res" aria-label="Result">' + CX_RES.map(function (o) { return opt(o[0], o[1], st.res); }).join('') + '</select>';
+    h += '<select data-cxf="src" aria-label="Source"><option value="">Every source</option>' + Object.keys(CX_SRC).map(function (k) { return opt(k, CX_SRC[k], st.src); }).join('') + '</select>';
+  }
+  h += '<input type="text" id="cxQ" value="' + esc(st.q) + '" placeholder="Search changes" aria-label="Search changes">';
+  if (st.tab === 'wins') h += '<label class="check"><input type="checkbox" data-cxf="early"' + (st.early ? ' checked' : '') + '> Include early signs</label>';
+  if (st.tab === 'timeline') h += '<span class="cxtog"><label class="check"><input type="checkbox" data-cxf="minor"' + (st.minor ? ' checked' : '') + '> Minor edits</label>' + (D.cfg && D.cfg.creditAuto ? '' : '<label class="check"><input type="checkbox" data-cxf="auto"' + (st.auto ? ' checked' : '') + '> Applied by Google</label>') + '</span>';
+  return h + '</div>';
+}
+function cxBodyHtml() {
+  var st = cxState();
+  if (st.tab === 'wins') return cxWinsHtml(st);
+  if (st.tab === 'timeline') return cxTimelineHtml(st);
+  if (st.tab === 'turns') return cxTurnsHtml(st);
+  return cxNotesHtml();
+}
+function cxRenderBody() { var b = $('cxBody'); if (b) b.innerHTML = cxBodyHtml(); }
+function cxEmpty() {
+  var D = S.cx;
+  if (!(D.bundles || []).length) return '<div class="empty">No changes are saved yet. ' + (D.admin ? 'Pull from Google Ads for the last 90 days, import the change history for anything older (Google keeps 2 years), or add your own entries on the Notes tab.' : 'An admin can pull them from Google Ads or import the change history.') + '</div>';
+  return '';
+}
+function cxWinsHtml(st) {
+  var e = cxEmpty(); if (e) return e;
+  var list = cxWinsOf(st), claimed = list.filter(function (b) { return cxClaimed(b.r); });
+  var measured = cxFiltered(st, true).filter(function (b) { return !b.g && b.r && b.r.st === 'measured'; }).length;
+  var inc = 0, saved = 0;
+  claimed.forEach(function (b) { if (b.r.how === 'more' && b.r.bs === 'conv') inc += b.r.inc; if (b.r.how === 'saved') saved += b.r.sv; });
+  var h = '<div class="boxes">' + box('Changes that paid off', String(claimed.length), esc('of ' + measured + ' measured in this view'), '') +
+    (inc >= 1 ? box('Extra conversions', '+' + cxN(inc), esc('beyond what the trend predicted, in the weeks after each'), '') : '') +
+    (saved >= 1 ? box('Spend saved', money(saved), esc('against the trend, with conversions holding'), '') : '') +
+    box('Still too early', String(cxFiltered(st, true).filter(function (b) { return !b.g && !b.mn && b.r && b.r.st === 'early'; }).length), esc('changes waiting for enough days after'), '') + '</div>';
+  if (!list.length) return h + '<div class="empty">' + (measured ? 'None of the measured changes in this view stand out yet as a clear win against the communities that were left alone. Try a longer period, or include early signs.' : (S.cx.admin ? 'Nothing here is measured yet. Click Measure results.' : 'Nothing here is measured yet.')) + '</div>';
+  h += '<div class="cards">' + list.map(function (b, i) { return cxWinCard(b, i + 1, true); }).join('') + '</div>';
+  return h + '<p class="tiny">A clear result clears the usual 95% statistical bar. Early signs do not, and are never shown in the report.</p>';
+}
+/* one win, in the report and on the Context page */
+function cxWinCard(w, n, onContext) {
+  var r = w.r, unit = r.bs === 'conv' ? 'conversions' : 'clicks', admin = S.boot && S.boot.admin;
+  var big = r.how === 'saved' ? money(r.sv) : cxSigned(r.lv), bigL = r.how === 'saved' ? 'spend saved, ' + unit + ' holding' : unit + ' against the comparison';
+  var chips = [cxChip(CX_CONF[r.cf] || '', cxClaimed(r) ? 'good' : '')];
+  if (r.held === 'held') chips.push(cxChip('Held for ' + r.hd + ' days', ''));
+  if (r.held === 'faded') chips.push(cxChip('Faded later', 'mute'));
+  if (!r.fin) chips.push(cxChip('Early read', 'mute'));
+  if (r.how === 'more' && r.inc >= 1) chips.push(cxChip('About +' + cxN(r.inc) + ' ' + unit, ''));
+  if (w.sh === false) chips.push(cxChip('Hidden from the report', 'mute'));
+  var I = cxItems(w.ti, w.it), items = I.rest;
+  var h = '<article class="card win cxwin' + (n === 1 ? ' lead' : '') + '">' + (n ? '<span class="cxpin" aria-label="Marker ' + n + '">' + n + '</span>' : '') +
+    '<div class="eyebrow">' + esc(cxLabel(w.f, w.t)) + ' \u00b7 ' + esc(w.cn) + '</div><h3>' + esc(w.ti) + '</h3>' +
+    '<div class="metric"><span class="mv">' + esc(big) + '</span><span class="ml">' + esc(bigL) + '</span></div>' +
+    cxBars(w, false) + '<p>' + esc(r.tx || '') + '</p><div class="cxchips">' + chips.join('') + '</div>';
+  var extra = Math.max(0, items.length - 3) + (w.mi || 0);
+  if (I.camps.length) h += '<p class="cxwhere">' + esc((I.camps.length === 1 ? 'Campaign: ' : 'Campaigns: ') + I.camps.slice(0, 3).join(', ') + (I.camps.length > 3 ? ' and ' + (I.camps.length - 3) + ' more' : '')) + '</p>';
+  if (items.length) h += '<ul class="why">' + items.slice(0, 3).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + (extra ? '<li class="muted">and ' + extra + ' more</li>' : '') + '</ul>';
+  h += '<div class="acts noprint"><button class="link" type="button" data-act="cxOpen" data-id="' + esc(w.id) + '">See the proof</button><button class="link" type="button" data-act="cxOpen" data-focus="deep" data-id="' + esc(w.id) + '">Exactly what changed</button>';
+  if (!onContext && w.a !== 'all') h += '<button class="link" type="button" data-open="' + esc(w.a) + '">Open community</button>';
+  if (onContext && admin) h += '<button class="link" type="button" data-act="cxShow" data-id="' + esc(w.id) + '" data-val="' + (w.sh === false ? 'on' : 'off') + '">' + (w.sh === false ? 'Show in the report' : 'Hide from the report') + '</button>';
+  return h + '</div></article>';
+}
+function cxTimelineHtml(st) {
+  var e = cxEmpty(); if (e) return e;
+  var list = cxFiltered(st, false);
+  if (!list.length) return '<div class="empty">No changes match these filters.</div>';
+  var st2 = {}, k2;
+  for (k2 in st) st2[k2] = st[k2];
+  st2.minor = true; st2.auto = true;
+  var wide = cxFiltered(st2, false), hm = 0, ha = 0;
+  wide.forEach(function (b) { if (!st.minor && b.mn) hm++; else if (!st.auto && b.g) ha++; });
+  var hid = [];
+  if (hm) hid.push(hm === 1 ? '1 minor edit' : hm + ' minor edits');
+  if (ha) hid.push(ha === 1 ? '1 change Google applied on its own' : ha + ' changes Google applied on its own');
+  var h = '<div class="cxline"><span>' + esc(list.length + (list.length === 1 ? ' change' : ' changes') + (hid.length ? '. Hidden: ' + hid.join(' and ') + '.' : '.')) + '</span><button class="link noprint" type="button" data-act="cxCsv">Download as CSV</button></div>', month = '';
+  var counts = {};
+  list.forEach(function (b) { var m = b.f.slice(0, 7); counts[m] = (counts[m] || 0) + 1; });
+  list.slice(0, 600).forEach(function (b) {
+    var m = b.f.slice(0, 7);
+    if (m !== month) { month = m; h += '<div class="cxmonth">' + esc(MONTH[+m.slice(5, 7) - 1] + ' ' + m.slice(0, 4)) + '<span class="n">' + counts[m] + (counts[m] === 1 ? ' change' : ' changes') + '</span></div>'; }
+    var src = b.src.map(function (k) { return CX_SRC[k] || k; }).join(', ');
+    h += '<button class="cxrow" type="button" data-act="cxOpen" data-id="' + esc(b.id) + '"><div class="d">' + esc(cxLabel(b.f, b.t)) + '</div><div class="cm">' + esc(b.cn) + '</div>' +
+      '<div><div class="ti">' + esc(b.ti) + '</div><div class="meta">' + esc(b.k.join(', ') + ' \u00b7 ' + src + (b.n > 1 ? ' \u00b7 ' + b.n + ' edits' : '') + (b.g ? ' \u00b7 applied by Google on its own' : '') + (b.fh ? ' \u00b7 Fair Housing check' : '')) + '</div></div>' +
+      '<div class="rs">' + cxResChip(b.r, b.mn) + '</div></button>';
+  });
+  if (list.length > 600) h += '<p class="help">Showing the latest 600. Narrow the filters to see older ones.</p>';
+  return h;
+}
+function cxTurnsHtml(st) {
+  var D = S.cx, admin = D.admin, R = cxRangeOf(st), list = (D.turns || []).filter(function (t) { return !t.ex && (!st.acct || t.a === st.acct) && t.wk >= R.from && t.wk <= R.to; });
+  var h = '<p class="intro" style="margin-top:12px">Weeks when a community\u2019s conversions stepped up or down and stayed there, against the other communities, with nothing logged around that date. Add what changed and it gets measured with everything else.</p>';
+  if (!list.length) return h + '<div class="empty">' + ((D.turns || []).length ? 'Every sudden move in this period has a change logged next to it.' : 'No sudden moves found yet. They are found when results are measured.') + '</div>';
+  list.sort(function (a, b) { return (a.dir === 'up' ? 0 : 1) - (b.dir === 'up' ? 0 : 1) || Math.abs(b.net) - Math.abs(a.net); });
+  list.forEach(function (t) {
+    var up = t.dir === 'up', key = t.key;
+    h += '<article class="cxturn' + (up ? '' : ' down') + '"><div class="eyebrow">' + esc(t.cn) + ' \u00b7 week of ' + esc(cxLabel(t.wk)) + '</div><h3>' + esc(up ? 'Conversions jumped and stayed up' : 'Conversions dropped and stayed down') + '</h3>' +
+      '<p>' + esc('Conversions went from about ' + cxN(t.bw) + ' a week to ' + cxN(t.aw) + '. Against the other communities over the same weeks, that is ' + cxSigned(t.net) + '.') + '</p>' +
+      (t.track ? '<p>' + esc('Clicks held steady while conversions fell, which usually points to a tracking change rather than fewer leads.') + '</p>' : '');
+    if (admin) {
+      if (st.noteFor === key) {
+        h += '<div class="cxform"><div class="field"><label for="tnDate">Date of the change</label><input type="date" id="tnDate" value="' + esc(dAdd(t.wk, -1)) + '" max="' + esc(S.boot.today) + '"></div>' +
+          '<div class="field"><label for="tnCat">Kind</label><select id="tnCat" data-auto="1">' + CX_CATS.map(function (c) { return '<option' + (c === (t.track ? 'Tracking' : 'Other') ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select></div>' +
+          '<div class="field wide"><label for="tnText">What changed</label><input type="text" id="tnText" maxlength="300" data-cat="tnCat" placeholder="For example: Switched the brand campaign to Maximize conversions"></div></div>' +
+          '<div class="formrow"><button class="btn solid" type="button" data-act="cxTurnSave" data-id="' + esc(key) + '" data-acct="' + esc(t.a) + '">Save and measure</button>' + cxTidyBtn('tnText', 'tnCat', 'tnMsg') + '<button class="link" type="button" data-act="cxTurnCancel">Cancel</button><span class="status-msg" id="tnMsg"></span></div>';
+      } else h += '<div class="acts noprint"><button class="link" type="button" data-act="cxTurnNote" data-id="' + esc(key) + '">Add what changed</button><button class="link" type="button" data-act="cxTurnDismiss" data-id="' + esc(key) + '">Not a change</button></div>';
+    }
+    h += '</article>';
+  });
+  return h;
+}
+
+/* ---------- notes: context entries and community notes ---------- */
+function cxNotesHtml() {
+  var C = S.context;
+  if (!C) { call('apiGetContext', [], function (ctx) { S.context = ctx; if (S.view === 'context' && cxState().tab === 'notes') cxRenderBody(); }, function (m) { S.cxErr = m; cxDraw(); }); return '<div class="loading"><h2>Loading entries</h2></div>'; }
+  var admin = C.admin, b = S.boot, st = cxState();
+  var catSel = function (id, cur) { return '<select id="' + id + '">' + CX_CATS.map(function (c) { return '<option' + (c === (cur || 'Other') ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select>'; };
+  var acctSel = function (id, cur) { return '<select id="' + id + '"><option value="all">All communities</option>' + b.communities.map(function (c) { return '<option value="' + esc(c.id) + '"' + (cur === c.id ? ' selected' : '') + '>' + esc(c.name) + '</option>'; }).join('') + '</select>'; };
+  var h = '<p class="intro" style="margin-top:12px">Your own notes on what changed: launches, pauses, landing pages, tracking fixes, anything Google Ads does not record. Each entry is measured like the changes from Google Ads, and entries inside the report period appear in the report.</p>';
+  if (admin) {
+    h += '<div class="panel noprint"><h3>Add an entry</h3><div class="cxform">' +
+      '<div class="field"><label for="evDate">Date</label><input type="date" id="evDate" max="' + esc(b.today) + '"></div>' +
+      '<div class="field"><label for="evAcct">Community</label>' + acctSel('evAcct', 'all') + '</div>' +
+      '<div class="field"><label for="evCat">Kind</label>' + catSel('evCat', 'Other').replace('<select id="evCat">', '<select id="evCat" data-auto="1">') + '</div>' +
+      '<div class="field"><label for="evCamp">Campaign (optional)</label><input type="text" id="evCamp" maxlength="120" placeholder="For example: Search | Brand"></div>' +
+      '<div class="field wide"><label for="evText">What changed</label><input type="text" id="evText" maxlength="300" data-cat="evCat" placeholder="For example: Conversion tracking moved to the new GTM container"></div></div>' +
+      '<div class="formrow"><button class="btn solid" type="button" data-act="addEvent">Add entry</button>' + cxTidyBtn('evText', 'evCat', 'evMsg') + '<span class="status-msg" id="evMsg"></span></div></div>';
+  }
+  if (C.events.length) {
+    h += '<div class="tw"><table class="t"><thead><tr><th class="l">Date</th><th class="l">Community</th><th class="l">Kind</th><th class="l">What changed</th>' + (admin ? '<th></th>' : '') + '</tr></thead><tbody>';
+    C.events.slice().reverse().forEach(function (e) {
+      if (admin && st.editEv === e.id) {
+        h += '<tr><td class="l"><input type="date" id="eeDate" value="' + esc(e.date) + '" max="' + esc(b.today) + '"></td><td class="l">' + acctSel('eeAcct', e.acct) + '</td><td class="l">' + catSel('eeCat', e.cat) + '</td>' +
+          '<td class="l"><input type="text" id="eeText" maxlength="300" value="' + esc(e.text) + '" style="width:100%"><input type="text" id="eeCamp" maxlength="120" value="' + esc(e.camp || '') + '" placeholder="Campaign (optional)" style="width:100%;margin-top:6px"></td>' +
+          '<td><button class="btn solid" type="button" data-act="cxEvSave" data-id="' + esc(e.id) + '">Save</button> <button class="link" type="button" data-act="cxEvEdit" data-id="">Cancel</button></td></tr>';
+        return;
+      }
+      h += '<tr><td class="l">' + esc(e.dateLabel) + '</td><td class="l">' + esc(e.community) + '</td><td class="l">' + esc(e.cat || 'Other') + '</td><td class="l">' + esc(e.text) + (e.camp ? '<div class="meta">' + esc(e.camp) + '</div>' : '') + '</td>' +
+        (admin ? '<td style="white-space:nowrap"><button class="link" type="button" data-act="cxEvEdit" data-id="' + esc(e.id) + '">Edit</button> <button class="link" type="button" data-act="cxEvDel" data-id="' + esc(e.id) + '">' + (st.confirm === 'ev' + e.id ? 'Click again to remove' : 'Remove') + '</button></td>' : '') + '</tr>';
+    });
+    h += '</tbody></table></div>';
+  } else h += '<div class="empty">No entries yet.' + (admin ? ' Add the changes that shaped this year, such as new campaigns, paused communities, landing pages or tracking updates.' : '') + '</div>';
+  h += '<div class="subhead">Community notes</div>' + (C.notes.length ? '<div class="tw"><table class="t"><thead><tr><th class="l">Community</th><th class="l">Note</th><th class="l">Saved</th></tr></thead><tbody>' +
+    C.notes.map(function (n) { return '<tr><td class="l">' + esc(n.community) + '</td><td class="l">' + esc(n.text) + '</td><td class="l">' + esc(n.at || '') + '</td></tr>'; }).join('') + '</tbody></table></div>'
+    : '<div class="empty">No community notes yet. Add one from any community\u2019s detail view.</div>');
+  return h;
+}
+function cxTidyBtn(textId, catId, msgId) {
+  if (!S.boot || !S.boot.ai) return '';
+  return '<button class="link" type="button" data-act="cxTidy" data-text="' + textId + '" data-cat="' + catId + '" data-msg="' + msgId + '">Tidy the wording with Claude</button>';
+}
+function addEvent() {
+  var e = { date: $('evDate').value, acct: $('evAcct').value, text: $('evText').value, cat: $('evCat') ? $('evCat').value : 'Other', camp: $('evCamp') ? $('evCamp').value : '' };
+  setText('evMsg', 'Saving...');
+  call('apiAddEvent', [e], function (ctx) { S.context = ctx; S.stale = true; S.cxStale = true; cxAfterEntry('Added', ctx.added); }, function (m) { setText('evMsg', m); });
+}
+function delEvent(id) {
+  call('apiDeleteEvent', [id], function (ctx) { S.context = ctx; S.stale = true; S.cxStale = true; cxAfterEntry('', ''); }, function (m) { flash(m); });
+}
+/* an entry changes the history: reload it, measure what is new (admins), then say how it came out */
+function cxAfterEntry(verb, eid) {
+  call('apiChangesGet', [], function (d) {
+    S.cx = d; S.cxStale = false; if (S.view === 'context') cxDraw();
+    if (!verb) return;
+    if (!d.admin || !d.drive.ok) { S.cxMsg = verb + '.'; if (S.view === 'context') cxDraw(); return; }
+    cxRun('apiChangesMeasure', [false], 'Measuring the entry against the other communities.', function () {
+      call('apiChangesGet', [], function (d2) {
+        S.cx = d2; S.cxStale = false; S.cxBusy = ''; S.stale = true;
+        var hit = null;
+        (d2.bundles || []).forEach(function (b) { if (eid && b.ev && b.ev.indexOf(eid) > -1) hit = b; });
+        S.cxMsg = verb + ' and measured. ' + (hit ? cxResSentence(hit.r) : '');
+        S.cxMsgId = hit ? hit.id : '';
+        if (S.view === 'context') cxDraw();
+      }, function (m) { S.cxBusy = ''; S.cxErr = m; if (S.view === 'context') cxDraw(); });
+    });
+  }, function () { if (S.view === 'context') cxDraw(); });
+}
+
+/* ---------- one change, with its proof ---------- */
+/* one headline, image or video, as it ran */
+function cxThing(it) {
+  if (!it) return '';
+  if (it.yt) {
+    var yu = 'https://www.youtube.com/watch?v=' + encodeURIComponent(it.yt);
+    return '<span class="cxmedia"><a href="' + yu + '" target="_blank" rel="noopener" aria-label="Watch the video"><img class="cxthumb" loading="lazy" referrerpolicy="no-referrer" alt="" src="https://i.ytimg.com/vi/' + encodeURIComponent(it.yt) + '/mqdefault.jpg" onerror="this.style.display=\'none\'"></a><span class="cxmt"><span class="nm">' + esc(it.nm || 'Video') + '</span><a class="link" href="' + yu + '" target="_blank" rel="noopener">Watch on YouTube</a></span></span>';
+  }
+  if (it.u && /^https:\/\//.test(it.u)) {
+    return '<span class="cxmedia"><a href="' + esc(it.u) + '" target="_blank" rel="noopener" aria-label="Open the image"><img class="cxthumb" loading="lazy" referrerpolicy="no-referrer" alt="" src="' + esc(it.u) + '" onerror="this.style.display=\'none\'"></a><span class="cxmt"><span class="nm">' + esc(it.nm || 'Image') + '</span>' + (it.w ? '<span class="sz">' + esc(it.w + ' by ' + it.h + ' pixels') + '</span>' : '') + '<a class="link" href="' + esc(it.u) + '" target="_blank" rel="noopener">Open the image</a></span></span>';
+  }
+  if (it.t) return '<span class="cxquote">\u201C' + esc(it.t) + '\u201D</span>';
+  return '<span>' + esc(it.nm || 'Asset ' + (it.id || '')) + '</span>';
+}
+function cxRowHtml(r) {
+  var h = '<div class="cxfr"><div class="fl">' + esc(r.f) + '</div><div class="fv">';
+  if (r.add || r.rem) {
+    (r.add || []).forEach(function (it) { h += '<div class="cxit add"><span class="tag">Added</span>' + cxThing(it) + '</div>'; });
+    (r.rem || []).forEach(function (it) { h += '<div class="cxit rem"><span class="tag">Removed</span>' + cxThing(it) + '</div>'; });
+    if (r.more) h += '<div class="muted">and ' + r.more + ' more</div>';
+  } else if (r.a && r.b) h += '<span class="was">' + esc(r.a) + '</span><span class="to">to</span><span class="now">' + esc(r.b) + '</span>';
+  else if (r.b) h += '<span class="now">' + esc(r.b) + '</span>';
+  else if (r.a) h += '<span class="was">' + esc(r.a) + '</span> <span class="muted">(removed)</span>';
+  if (r.m) h += '<div class="fm">' + esc(r.m) + '</div>';
+  return h + '</div></div>';
+}
+function cxEvRows(x) { return (x.rows || []).filter(function (r) { return r.a || r.b || r.add || r.rem; }); }
+function cxEventHtml(x) {
+  var rows = cxEvRows(x), meta = [x.t, x.ag ? 'Ad group: ' + x.ag : ''].filter(function (v) { return v; }).join(' \u00B7 ');
+  return '<details class="cxev"><summary><span class="et">' + esc(x.w) + '</span>' + (meta ? '<span class="em">' + esc(meta) + '</span>' : '') + '</summary><div class="cxevin">' +
+    (rows.length ? rows.map(cxRowHtml).join('') : '<p class="help">Google recorded a save here with nothing a person can change.</p>') + '</div></details>';
+}
+function cxPartHtml(p, open) {
+  var meta = [cxLabel(p.d) + (p.t ? ', ' + p.t : ''), CX_SRC[p.src] || p.src, p.cat];
+  if (p.camp) meta.push(p.camp);
+  if (p.au) meta.push('applied by Google on its own');
+  if (p.n > 1) meta.push(p.n + ' edits');
+  var body = '';
+  if (p.dx && p.dx.length === 1) body = cxEvRows(p.dx[0]).map(cxRowHtml).join('') || '<p class="help">' + esc(p.dx[0].w) + '</p>';
+  else if (p.dx && p.dx.length) body = p.dx.map(cxEventHtml).join('') + (p.dxm ? '<p class="help">and ' + p.dxm + ' more edits of the same kind</p>' : '');
+  else {
+    var items = cxItems(p.title, p.items).rest;
+    body = items.length ? '<ul class="cxlines">' + items.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + (p.more ? '<li class="muted">and ' + p.more + ' more</li>' : '') + '</ul>' : '<p class="help">' + esc(p.src === 'man' ? 'Written by the team. Nothing more was recorded.' : 'Google recorded nothing more about this change.') + '</p>';
+  }
+  if (p.fh) body += '<p class="help">Fair Housing check: demographic or ZIP targeting details are never stored.</p>';
+  return '<li><details class="cxpart"' + (open ? ' open' : '') + '><summary><span class="pt">' + esc(p.title) + '</span><span class="pm">' + esc(meta.join(' \u00B7 ')) + '</span></summary><div class="cxdeep">' + body + '</div></details></li>';
+}
+/* every ad and asset in the change, after it */
+function cxPerfHtml(P) {
+  var per = function (x, n) { return n ? x / n : null; };
+  var h = '<p class="help">' + esc('Before: ' + cxLabel(P.w.bf, P.w.bt) + '. After: ' + cxLabel(P.w.af, P.w.at) + '. Ads are shown as a day on average, so the two periods compare fairly.') + '</p>';
+  if (P.ads.length) {
+    var two = function (x, y, f) { return isNum(x) && isNum(y) ? '<span class="was2">' + esc(f(x)) + '</span><span class="to">to</span>' + esc(f(y)) : esc(isNum(y) ? f(y) : 'n/a'); };
+    h += '<div class="sub">Each ad, before and after</div><div class="tw"><table class="t cxadt"><thead><tr><th class="l">Ad</th><th>Conversions a day</th><th>Clicks a day</th><th>Cost per conversion</th></tr></thead><tbody>' + P.ads.map(function (a) {
+      return '<tr><td class="l"><span class="nm">' + esc(a.label) + '</span>' + (a.camp || a.ag ? '<div class="meta">' + esc([a.camp, a.ag].filter(function (v) { return v; }).join(' \u00B7 ')) + '</div>' : '') + '</td><td>' + two(per(a.b.v, P.nb), per(a.a.v, P.n), cxN) + '</td><td>' + two(per(a.b.k, P.nb), per(a.a.k, P.n), cxN) + '</td><td>' + two(a.b.v >= 1 ? a.b.c / a.b.v : null, a.a.v >= 1 ? a.a.c / a.a.v : null, money) + '</td></tr>';
+    }).join('') + '</tbody></table></div>';
+  }
+  if (P.assets.length) {
+    var best = {};
+    P.assets.forEach(function (x) { if (x.m.v > 0 && (!best[x.ft] || x.m.v > best[x.ft].m.v)) best[x.ft] = x; });
+    h += '<div class="sub">Every asset, after the change</div><p class="help">Ranked by conversions. An ad shows several assets at once, so one conversion counts for each asset that was showing.</p><div class="cxassets">' + P.assets.map(function (x) {
+      var chips = [];
+      if (best[x.ft] === x) chips.push(cxChip('Top ' + x.ft.toLowerCase(), 'good'));
+      if (x.isNew) chips.push(cxChip('Added in this change', ''));
+      if (x.pl) chips.push(cxChip('Google rates it ' + x.pl, 'mute'));
+      return '<div class="cxasset"><div class="aft">' + esc(x.ft + (x.ad ? ' \u00B7 ' + x.ad : '')) + '</div>' + cxThing(x.it) + '<div class="am">' + esc(cxN(x.m.v) + ' conversions \u00B7 ' + commas(x.m.k) + ' clicks \u00B7 ' + commas(x.m.i) + ' impressions') + '</div>' + (chips.length ? '<div class="cxchips">' + chips.join('') + '</div>' : '') + '</div>';
+    }).join('') + '</div>';
+  }
+  if (P.note) h += '<p class="help">' + esc(P.note) + '</p>';
+  return h;
+}
+function cxPerfLoad(el) {
+  if (el.getAttribute('data-done')) return;
+  el.setAttribute('data-done', '1');
+  var box = el.querySelector('.cxperfin');
+  call('apiChangeDeep', [el.getAttribute('data-id')], function (P) { if (box) box.innerHTML = cxPerfHtml(P); }, function (m) { el.removeAttribute('data-done'); if (box) box.innerHTML = '<p class="status-msg">' + esc(m) + '</p>'; });
+}
+function cxOpen(id, back, focus) {
+  S.cxFocus = focus || '';
+  S.drawerId = null;
+  $('drawerIn').innerHTML = '<div class="loading"><h2>Loading the change</h2></div>';
+  $('drawer').classList.add('on'); $('drawer').setAttribute('aria-hidden', 'false'); $('scrim').classList.add('on');
+  call('apiChangeDetail', [id], function (d) { S.cxDetail = d; S.cxBack = back || ''; cxDetailDraw(); }, function (m) { $('drawerIn').innerHTML = errPanel('This change could not load', m, false); });
+}
+function cxDetailDraw() {
+  var d = S.cxDetail, r = d.r, admin = S.boot && S.boot.admin, unit = r && r.bs === 'conv' ? 'conversions' : 'clicks';
+  var h = '<div class="dhead"><div><div class="eyebrow">' + esc(cxLabel(d.f, d.t)) + ' \u00b7 ' + esc(d.cn) + (d.g ? ' \u00b7 applied by Google' : '') + '</div><h2>' + esc(d.ti) + '</h2></div><button class="btn ghost" type="button" data-act="closeDrawer">Close</button></div>';
+  if (S.cxBack) h += '<p><button class="link" type="button" data-open="' + esc(S.cxBack) + '">Back to the community</button></p>';
+  if (!r) h += '<div class="cxverdict"><p>' + esc(d.minor ? 'Minor edits like renames and small asset tweaks are not measured.' : 'Not measured yet.' + (admin ? ' Click Measure results on the Context page.' : '')) + '</p></div>';
+  else if (r.st !== 'measured') h += '<div class="cxverdict"><p>' + esc(r.st === 'early' ? 'Too early to measure. The first read is ready on ' + cxLabel(r.ready) + ', once there are ' + 14 + ' days after the change.' : (r.st === 'thin' ? 'Too little data in these weeks to measure, with ' + (r.clicks || 0) + ' clicks in total.' : 'There is no data for these weeks.')) + '</p></div>';
+  else {
+    var big = r.v === 'flat' ? 'No clear change' : (r.how === 'saved' || r.how === 'wasted' ? cxSigned(r.sp) + ' spend' : cxSigned(r.lv) + ' ' + unit);
+    h += '<div class="cxverdict"><div class="eyebrow">Result</div><div class="big">' + esc(big) + '</div><p>' + esc(r.vt) + '</p><p>' + esc(r.tx) + '</p>' +
+      '<div class="cxchips">' + cxResChip(r) + (r.held === 'held' ? cxChip('Held for ' + r.hd + ' days', '') : '') + (r.held === 'faded' ? cxChip('Faded later', 'mute') : '') + (!r.fin ? cxChip('Early read', 'mute') : '') + '</div></div>';
+    h += '<div class="chart-card"><div class="chart-head"><h3>' + esc(unit.charAt(0).toUpperCase() + unit.slice(1)) + ' a day</h3><div class="legend"><span class="k"><i class="k1 ln"></i>Average</span><span class="k"><i class="ln dash"></i>Expected from the comparison</span></div></div><div class="chart" id="cxDay"></div>' +
+      '<div class="chart-foot"><span>' + esc('Before: ' + cxLabel(r.w.bf, r.w.bt) + '. After: ' + cxLabel(r.w.af, r.w.at) + '.') + '</span></div></div>';
+    h += '<div class="tw"><table class="t"><thead><tr><th class="l">Measure</th><th>Before</th><th>After</th><th>Change</th><th>' + esc(r.ctrl ? 'Comparison' : '') + '</th><th>Net</th></tr></thead><tbody>' +
+      (r.rows || []).map(function (x) { var f = function (v) { return !isNum(v) ? 'n/a' : (x.k === 'money' ? money(v) : (x.k === 'rate' ? rate(v) : cxN(v))); }; var fav = /Cost/.test(x.m) ? -1 : (/Spend/.test(x.m) ? 0 : 1); return '<tr><td class="l">' + esc(x.m) + '</td><td>' + f(x.a) + '</td><td>' + f(x.b) + '</td><td>' + (isNum(x.ch) ? cxSigned(x.ch) : 'n/a') + '</td><td>' + (r.ctrl && isNum(x.cc) ? cxSigned(x.cc) : '') + '</td><td>' + (isNum(x.net) ? chip(x.net / 100, x.net * fav > 0.05 ? true : (x.net * fav < -0.05 ? false : null)) : '') + '</td></tr>'; }).join('') + '</tbody></table></div>';
+    if (r.ctrl) h += '<p class="help">' + esc('Comparison: ' + r.ctrl + ', over the same days. Net is the change after taking the comparison out.') + '</p>';
+    if (r.notes && r.notes.length) h += '<div class="sub">Read with care</div><ul class="why">' + r.notes.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+    if (r.next) h += '<div class="sub">Next step</div><p class="next">' + esc(r.next) + '</p>';
+  }
+  h += '<div class="subhead">What changed</div><p class="help">Open any part to see exactly what changed, down to each headline, image and video.</p><ul class="cxparts">' + d.parts.map(function (p) { return cxPartHtml(p, d.parts.length === 1); }).join('') + '</ul>';
+  if (d.deep) h += '<details class="cxperf" data-id="' + esc(d.id) + '"><summary>How each ad and asset did</summary><div class="cxperfin" id="cxPerf"><p class="help">Loading the results of every ad and asset in this change...</p></div></details>';
+  if (admin && !d.g) {
+    h += '<div class="subhead">For the report</div><div class="cxedit"><input type="text" id="cxTitle" maxlength="200" value="' + esc(d.cu ? d.ti : '') + '" placeholder="Headline for the report (optional)" aria-label="Headline for the report">' +
+      '<button class="btn" type="button" data-act="cxTitleSave" data-id="' + esc(d.id) + '">Save headline</button>' + (S.boot.ai && r && r.st === 'measured' ? '<button class="link" type="button" data-act="cxTitleAi" data-id="' + esc(d.id) + '">Write it with Claude</button>' : '') + '</div>' +
+      '<div class="formrow"><label class="check"><input type="checkbox" id="cxShowRep"' + (d.sh === false ? '' : ' checked') + ' data-act-change="cxShowToggle" data-id="' + esc(d.id) + '"> Show in the report when it is a clear win</label><span class="status-msg" id="cxEditMsg"></span></div>';
+  }
+  $('drawerIn').innerHTML = h;
+  $('drawerIn').scrollTop = 0;
+  if (r && r.st === 'measured' && $('cxDay')) cxDayChart($('cxDay'), r);
+  if (S.cxFocus === 'deep') {
+    var fp = $('drawerIn').querySelector('.cxpart');
+    if (fp) { fp.open = true; setTimeout(function () { fp.scrollIntoView({ block: 'start' }); }, 30); }
+  }
+  S.cxFocus = '';
+}
+/* daily values around the change: averages before and after, and what the comparison expected */
+function cxDayChart(el, r) {
+  var w = Math.max(280, el.clientWidth || 600), h = 210, pl = 40, pr = 12, pt = 18, pb = 26, pw = w - pl - pr, ph = h - pt - pb, s = r.series || [], n = s.length;
+  if (!n) { el.innerHTML = ''; return; }
+  var mx = Math.max(r.b, r.af, r.ex || 0, 0.1); s.forEach(function (v) { if (isNum(v) && v > mx) mx = v; });
+  var sc = scaleOf([mx]), bw = pw / n, X = function (i) { return pl + i * bw; }, Y = function (v) { return pt + ph - ph * v / sc.max; };
+  var ib = 0, iaf = 0, iat = n - 1, bt = r.w.bt, af = r.w.af;
+  for (var i = 0; i < n; i++) { var d = dAdd(r.w.bf, i); if (d <= bt) ib = i; if (d < af) iaf = i + 1; }
+  var o = ['<svg class="cxday" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="Daily results around the change">'];
+  o.push('<rect class="gap" x="' + r1(X(ib + 1)) + '" y="' + pt + '" width="' + r1(Math.max(2, X(iaf) - X(ib + 1))) + '" height="' + ph + '"/>');
+  for (var k = 0; k <= 4; k++) { var v = sc.step * k, y = Y(v); o.push('<line x1="' + pl + '" x2="' + (w - pr) + '" y1="' + r1(y) + '" y2="' + r1(y) + '" class="' + (k ? 'grid' : 'base') + '"/><text x="' + (pl - 6) + '" y="' + r1(y + 4) + '" class="ax" text-anchor="end">' + esc(numK(v)) + '</text>'); }
+  s.forEach(function (v, j) { if (isNum(v) && v > 0) o.push('<rect class="bar" x="' + r1(X(j) + bw * 0.15) + '" y="' + r1(Y(v)) + '" width="' + r1(Math.max(1, bw * 0.7)) + '" height="' + r1(ph - (Y(v) - pt)) + '"/>'); });
+  o.push('<line class="lv" x1="' + r1(X(0)) + '" x2="' + r1(X(ib + 1)) + '" y1="' + r1(Y(r.b)) + '" y2="' + r1(Y(r.b)) + '"/>');
+  o.push('<line class="ex" x1="' + r1(X(iaf)) + '" x2="' + r1(X(iat + 1)) + '" y1="' + r1(Y(r.ex)) + '" y2="' + r1(Y(r.ex)) + '"/>');
+  o.push('<line class="lv" x1="' + r1(X(iaf)) + '" x2="' + r1(X(iat + 1)) + '" y1="' + r1(Y(r.af)) + '" y2="' + r1(Y(r.af)) + '"/>');
+  o.push('<text class="lt" x="' + r1(X(0) + 4) + '" y="' + r1(Y(r.b) - 6) + '">Before ' + esc(cxN(r.b)) + '</text>');
+  o.push('<text class="lt" x="' + r1(X(iat + 1) - 4) + '" y="' + r1(Y(r.af) - 6) + '" text-anchor="end">After ' + esc(cxN(r.af)) + '</text>');
+  if (Math.abs(Y(r.ex) - Y(r.af)) > 14) o.push('<text class="gt" x="' + r1(X(iat + 1) - 4) + '" y="' + r1(Y(r.ex) + 14) + '" text-anchor="end">Expected ' + esc(cxN(r.ex)) + '</text>');
+  if (X(iaf) - X(ib + 1) > 30) o.push('<text class="gt" x="' + r1((X(ib + 1) + X(iaf)) / 2) + '" y="' + (pt + 12) + '" text-anchor="middle">Change</text>');
+  [0, ib + 1, iat].forEach(function (j) { var dd = dAdd(r.w.bf, Math.min(j, n - 1)); o.push('<text class="ax" x="' + r1(j === iat ? X(j + 1) : X(j)) + '" y="' + (h - 8) + '" text-anchor="' + (j === iat ? 'end' : (j === 0 ? 'start' : 'middle')) + '">' + esc(MON[+dd.slice(5, 7) - 1] + ' ' + (+dd.slice(8, 10))) + '</text>'); });
+  s.forEach(function (v, j) { var dd = dAdd(r.w.bf, j); o.push('<rect class="hit" x="' + r1(X(j)) + '" y="' + pt + '" width="' + r1(bw) + '" height="' + ph + '" data-tip="' + esc(cxLabel(dd) + '\n' + (isNum(v) ? cxN(v) : 'n/a') + (r.bs === 'conv' ? ' conversions' : ' clicks')) + '"/>'); });
+  o.push('</svg>');
+  el.innerHTML = o.join('');
+}
+
+/* ---------- import the Change history download ---------- */
+function cxImpHtml() {
+  var I = S.cxImp, D = S.cx;
+  var h = '<div class="panel cximp noprint"><h3>Import the change history from Google Ads</h3>' +
+    '<ol class="cxsteps"><li>In Google Ads, open a community\u2019s account, or your manager account to get every community at once.</li><li>Go to Campaigns, then Change history, and pick the dates. Google keeps up to 2 years.</li><li>Click Download and choose CSV.</li><li>Choose the file here. Who made each change is never read or saved, and demographic or ZIP details are replaced before anything is stored.</li></ol>' +
+    '<div class="cxdrop" id="cxDrop"><label class="btn" for="cxFile" id="cxFileBtn" tabindex="0" role="button">' + (I.rows ? 'Choose a different file' : 'Choose the file') + '</label><input type="file" id="cxFile" class="sr" tabindex="-1" accept=".csv,.tsv,.txt,text/csv,text/plain"><span class="muted">or drop it here, or</span><button class="link" type="button" data-act="cxPasteShow">paste the table instead</button></div>';
+  if (I.paste) h += '<div class="field" style="margin-top:12px"><label for="cxPaste">Paste the table</label><textarea id="cxPaste" placeholder="Copy the change history table, including its header row, and paste it here"></textarea><div class="formrow"><button class="btn" type="button" data-act="cxPasteGo">Read the table</button></div></div>';
+  if (I.err) h += '<p class="status-msg err">' + esc(I.err) + '</p>';
+  if (I.rows) {
+    var matched = 0, skipped = 0;
+    I.rows.forEach(function (x) { if (I.hasAcct ? I.map[x.acct] : I.one) matched++; else skipped++; });
+    h += '<div class="subhead">' + esc(I.name) + '</div><p>' + esc(commas(I.rows.length) + ' changes from ' + cxLabel(I.from) + ' to ' + cxLabel(I.to) + '.' + (I.bad ? ' ' + I.bad + ' rows without a date were skipped.' : '')) + '</p>';
+    if (I.hasAcct) {
+      var keys = Object.keys(I.accts).sort(function (a, b) { return I.accts[b] - I.accts[a]; });
+      h += '<div class="tw cxmap"><table class="t"><thead><tr><th class="l">Account in the file</th><th>Changes</th><th class="l">Community in this report</th></tr></thead><tbody>' + keys.map(function (k) {
+        return '<tr><td class="l">' + esc(k || '(no account)') + '</td><td>' + commas(I.accts[k]) + '</td><td class="l"><select data-cxmap="' + esc(k) + '" aria-label="Community for ' + esc(k) + '"><option value="">Skip these</option>' + D.communities.map(function (c) { return '<option value="' + esc(c.id) + '"' + (I.map[k] === c.id ? ' selected' : '') + '>' + esc(c.name) + '</option>'; }).join('') + '</select></td></tr>';
+      }).join('') + '</tbody></table></div>';
+    } else {
+      h += '<div class="field" style="max-width:420px"><label for="cxOne">This file has no account column. Which community is it for?</label><select id="cxOne"><option value="">Choose a community</option>' + D.communities.map(function (c) { return '<option value="' + esc(c.id) + '"' + (I.one === c.id ? ' selected' : '') + '>' + esc(c.name) + '</option>'; }).join('') + '</select></div>';
+    }
+    if (I.sending) h += '<div class="cxprog"><i style="width:' + Math.round(I.done / Math.max(1, I.total) * 100) + '%"></i></div><p class="help">' + esc('Saved ' + commas(I.done) + ' of ' + commas(I.total) + ' changes.') + '</p>';
+    else h += '<div class="formrow"><button class="btn solid" type="button" data-act="cxImpGo"' + (matched ? '' : ' disabled') + '>Import ' + commas(matched) + ' changes</button>' + (skipped ? '<span class="status-msg">' + commas(skipped) + ' will be skipped.</span>' : '') + '<button class="link" type="button" data-act="cxImpClose">Cancel</button></div>';
+  } else h += '<div class="formrow"><button class="link" type="button" data-act="cxImpClose">Close</button></div>';
+  return h + '</div>';
+}
+function cxDecode(buf) {
+  var u = new Uint8Array(buf), td = function (enc, from) { try { return new TextDecoder(enc).decode(u.subarray(from || 0)); } catch (e) { return ''; } };
+  if (u[0] === 0xFF && u[1] === 0xFE) return td('utf-16le', 2);
+  if (u[0] === 0xFE && u[1] === 0xFF) return td('utf-16be', 2);
+  if (u[0] === 0xEF && u[1] === 0xBB && u[2] === 0xBF) return td('utf-8', 3);
+  var zeros = 0, n = Math.min(u.length, 400);
+  for (var i = 1; i < n; i += 2) if (u[i] === 0) zeros++;
+  if (n > 20 && zeros > n / 4) return td('utf-16le', 0);
+  return td('utf-8', 0);
+}
+function cxCsv(text) {
+  text = String(text || '').replace(/^\ufeff/, '');
+  var head = text.split(/\r?\n/).slice(0, 12).join('\n'), sep = (head.match(/\t/g) || []).length > (head.match(/,/g) || []).length ? '\t' : ',';
+  var rows = [], row = [], cell = '', q = false, i, ch;
+  for (i = 0; i < text.length; i++) {
+    ch = text.charAt(i);
+    if (q) { if (ch === '"') { if (text.charAt(i + 1) === '"') { cell += '"'; i++; } else q = false; } else cell += ch; continue; }
+    if (ch === '"' && cell === '') { q = true; continue; }
+    if (ch === sep) { row.push(cell); cell = ''; continue; }
+    if (ch === '\n' || ch === '\r') { if (ch === '\r' && text.charAt(i + 1) === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; continue; }
+    cell += ch;
+  }
+  if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+  return rows;
+}
+function cxHeader(rows) {
+  for (var i = 0; i < Math.min(rows.length, 20); i++) {
+    var r = rows[i].map(function (c) { return String(c || '').trim().toLowerCase(); });
+    var col = function (re) { for (var j = 0; j < r.length; j++) if (re.test(r[j])) return j; return -1; };
+    var date = col(/date|time/), chg = col(/^changes?$|change detail|change description|^details?$/), item = col(/item changed|^item$|^entity/), type = col(/change type/);
+    if (date > -1 && (chg > -1 || item > -1 || type > -1)) {
+      return { row: i, date: date, user: col(/user|email|made by/), acct: col(/^account( name)?$|^customer( name)?$|account name|customer name|^client( name)?$|account id|customer id/), camp: col(/^campaign( name)?$/), ag: col(/^ad group( name)?$/), chg: chg, item: item, type: type, tool: col(/^tool$|^client type$|^interface$|^source$/) };
+    }
+  }
+  return null;
+}
+var CX_MON = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+function cxParseDate(s) {
+  s = String(s || '').replace(/[\u202f\u00a0]/g, ' ').trim();
+  if (!s) return '';
+  var m, y, mo, d, hh = 0, mi = 0, ap = '';
+  if ((m = /(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{2}))?/.exec(s))) { y = +m[1]; mo = +m[2]; d = +m[3]; hh = +(m[4] || 0); mi = +(m[5] || 0); }
+  else if ((m = /([A-Za-z]{3,9})\.? (\d{1,2}),? (\d{4})(?:,? (?:at )?(\d{1,2}):(\d{2})(?::\d{2})? ?([AaPp]\.? ?[Mm]\.?)?)?/.exec(s))) { mo = CX_MON[m[1].slice(0, 3).toLowerCase()]; d = +m[2]; y = +m[3]; hh = +(m[4] || 0); mi = +(m[5] || 0); ap = m[6] || ''; }
+  else if ((m = /(\d{1,2}) ([A-Za-z]{3,9})\.?,? (\d{4})(?:,? (\d{1,2}):(\d{2})(?::\d{2})? ?([AaPp]\.? ?[Mm]\.?)?)?/.exec(s))) { d = +m[1]; mo = CX_MON[m[2].slice(0, 3).toLowerCase()]; y = +m[3]; hh = +(m[4] || 0); mi = +(m[5] || 0); ap = m[6] || ''; }
+  else if ((m = /(\d{1,2})\/(\d{1,2})\/(\d{2,4})(?:,? (\d{1,2}):(\d{2})(?::\d{2})? ?([AaPp]\.? ?[Mm]\.?)?)?/.exec(s))) { var p1 = +m[1], p2 = +m[2]; if (p1 > 12) { d = p1; mo = p2; } else { mo = p1; d = p2; } y = +m[3]; if (y < 100) y += 2000; hh = +(m[4] || 0); mi = +(m[5] || 0); ap = m[6] || ''; }
+  else return '';
+  if (!mo || !d || !y) return '';
+  ap = ap.replace(/[\s.]/g, '').toLowerCase();
+  if (ap === 'pm' && hh < 12) hh += 12;
+  if (ap === 'am' && hh === 12) hh = 0;
+  var ds = y + '-' + pad2(mo) + '-' + pad2(d);
+  return validD(ds) ? ds + ' ' + pad2(hh) + ':' + pad2(mi) : '';
+}
+function cxNorm(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
+function cxMatchAcct(v) {
+  var D = S.cx, digits = String(v || '').replace(/\D/g, ''), n = cxNorm(v), i, c;
+  if (digits.length === 10) for (i = 0; i < D.communities.length; i++) if (D.communities[i].id === digits) return D.communities[i].id;
+  if (!n) return '';
+  for (i = 0; i < D.communities.length; i++) { c = D.communities[i]; if (cxNorm(c.name) === n || cxNorm(c.gname) === n) return c.id; }
+  if (n.length >= 5) for (i = 0; i < D.communities.length; i++) { c = D.communities[i]; var a = cxNorm(c.name), g = cxNorm(c.gname); if ((a.length >= 5 && (a.indexOf(n) > -1 || n.indexOf(a) > -1)) || (g.length >= 5 && (g.indexOf(n) > -1 || n.indexOf(g) > -1))) return c.id; }
+  return '';
+}
+function cxImpFile(input) { cxImpRead(input.files && input.files[0]); }
+function cxImpRead(f) {
+  if (!f) return;
+  if (f.size > 40 * 1024 * 1024) { S.cxImp.err = 'This file is larger than 40 MB. Download a shorter date range and import the parts one after another.'; cxDraw(); return; }
+  var rd = new FileReader();
+  rd.onload = function () { cxImpParse(cxDecode(rd.result), f.name); };
+  rd.onerror = function () { S.cxImp.err = 'The file could not be read.'; cxDraw(); };
+  rd.readAsArrayBuffer(f);
+}
+function cxImpParse(text, name) {
+  var I = S.cxImp, rows = cxCsv(text), hd = cxHeader(rows);
+  I.err = ''; I.rows = null;
+  if (!/\S/.test(text)) { I.err = 'The file is empty.'; cxDraw(); return; }
+  if (!hd) { I.err = 'This does not look like a Google Ads change history file: no header row with a date and the changes was found. Download it again as CSV from Change history.'; cxDraw(); return; }
+  var out = [], accts = {}, bad = 0, from = '', to = '';
+  for (var i = hd.row + 1; i < rows.length; i++) {
+    var r = rows[i];
+    if (!r || r.join('').trim() === '') continue;
+    var cell = function (j) { return j > -1 && j < r.length ? String(r[j] || '').trim() : ''; };
+    var dt = cxParseDate(cell(hd.date)) || cxParseDate(cell(hd.user));
+    var text2 = cell(hd.chg), item = cell(hd.item), type = cell(hd.type);
+    if (!dt || (!text2 && !item && !type)) { bad++; continue; }
+    if (/^(total|totals?:)/i.test(cell(0))) continue;
+    var acct = cell(hd.acct), who = cell(hd.user) + ' ' + cell(hd.tool);
+    var auto = /auto.?appl|recommendations? (auto|subscription)|automatically applied|google ads system/i.test(who) ? 'auto' : '';
+    out.push({ dt: dt, acct: acct, camp: cell(hd.camp), ag: cell(hd.ag), text: text2, auto: auto, item: item, type: type });
+    accts[acct] = (accts[acct] || 0) + 1;
+    if (!from || dt < from) from = dt;
+    if (!to || dt > to) to = dt;
+  }
+  if (!out.length) { I.err = 'No changes with a date were found in this file.'; cxDraw(); return; }
+  var map = {};
+  Object.keys(accts).forEach(function (k) { map[k] = cxMatchAcct(k); });
+  S.cxImp = { open: true, name: name, rows: out, bad: bad, accts: accts, map: map, hasAcct: hd.acct > -1, one: '', from: from.slice(0, 10), to: to.slice(0, 10), err: '' };
+  cxDraw();
+}
+function cxImpGo() {
+  var I = S.cxImp, rows = [];
+  I.rows.forEach(function (x) { var id = I.hasAcct ? (I.map[x.acct] || '') : I.one; if (id) rows.push([x.dt, id, x.camp, x.ag, String(x.text).slice(0, 1500), x.auto, x.item, x.type]); });
+  if (!rows.length) { I.err = 'No changes are matched to a community yet.'; cxDraw(); return; }
+  I.sending = true; I.done = 0; I.total = rows.length; I.added = 0; I.dupes = 0; I.err = '';
+  var id = 'i' + Date.now().toString(36), CH = 2000;
+  cxDraw();
+  function next(k) {
+    var part = rows.slice(k, k + CH), last = k + CH >= rows.length;
+    call('apiChangesImport', [{ id: id, name: I.name, rows: part, last: last, total: { rows: rows.length, added: I.added, from: I.from, to: I.to } }], function (r) {
+      I.added += r.added; I.dupes += r.dupes; I.done = Math.min(rows.length, k + CH);
+      if (!last) { cxDraw(); next(k + CH); return; }
+      var msg = 'Imported ' + commas(I.added) + (I.added === 1 ? ' change' : ' changes') + (I.dupes ? ', and skipped ' + commas(I.dupes) + ' that were already saved' : '') + '.';
+      S.cxImp = { open: false };
+      cxRun('apiChangesMeasure', [false], 'Measuring the imported changes against the other communities. This can take a minute.', function () { cxReload(msg); });
+    }, function (m) { I.sending = false; I.err = m; cxDraw(); });
+  }
+  next(0);
+}
+
+/* ---------- downloads ---------- */
+function cxCsvExport(list, name) {
+  var head = ['From', 'To', 'Community', 'Change', 'Kinds', 'Source', 'Result', 'Confidence', 'Effect % against the comparison', 'Comparison change %', 'Extra conversions', 'Spend saved', 'Before per day', 'After per day', 'Measured on', 'Days after', 'Held'];
+  var rows = list.map(function (b) {
+    var r = b.r || {}, m = r.st === 'measured';
+    return [b.f, b.t, b.cn, b.ti, b.k.join('; '), b.src.map(function (k) { return CX_SRC[k] || k; }).join('; '), b.mn ? 'Minor edit' : (m ? r.v : (r.st || 'not measured')), m ? (CX_CONF[r.cf] || '') : '', m ? r.lv : '', m ? r.cc : '', m && r.how === 'more' ? r.inc : '', m && r.how === 'saved' ? r.sv : '', m ? r.b : '', m ? r.af : '', m ? (r.bs === 'conv' ? 'conversions' : 'clicks') : '', m ? r.n : '', m ? r.held || '' : ''];
+  });
+  var csv = [head].concat(rows).map(function (r) { return r.map(csvCell).join(','); }).join('\r\n');
+  var blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }), a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name || 'Vertex changes and results.csv';
+  document.body.appendChild(a); a.click(); a.parentNode.removeChild(a);
+}
+
+/* ---------- actions ---------- */
+function cxSet(k, v) {
+  var st = cxState();
+  st[k] = v;
+  if (S.view === 'context') { if (k === 'range' || k === 'acct' || k === 'cat' || k === 'res' || k === 'src' || k === 'minor' || k === 'auto' || k === 'early') cxDraw(); }
+}
+function cxBindOnce() {
+  if (S.cxBound) return;
+  S.cxBound = true;
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (!t || !t.getAttribute) return;
+    var k = t.getAttribute('data-cxf');
+    if (k) return cxSet(k, t.type === 'checkbox' ? t.checked : t.value);
+    if (t.id === 'cxFile') return cxImpFile(t);
+    if ((t.id === 'evCat' || t.id === 'tnCat') && t.getAttribute('data-auto') === '1') t.setAttribute('data-auto', '0');
+    var m = t.getAttribute('data-cxmap');
+    if (m !== null && S.cxImp) { S.cxImp.map[m] = t.value; return cxDraw(); }
+    if (t.id === 'cxOne' && S.cxImp) { S.cxImp.one = t.value; return cxDraw(); }
+    if (t.getAttribute('data-act-change') === 'cxShowToggle') {
+      setText('cxEditMsg', 'Saving...');
+      call('apiChangeEdit', [t.getAttribute('data-id'), { show: t.checked ? null : false }], function () { setText('cxEditMsg', 'Saved.'); S.cxStale = true; S.stale = true; }, function (msg) { setText('cxEditMsg', msg); });
+    }
+  });
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+    if (!t) return;
+    if (t.id === 'cxQ') { cxState().q = t.value; cxRenderBody(); return; }
+    var cid = t.getAttribute && t.getAttribute('data-cat'), cs = cid ? $(cid) : null;
+    if (cs && cs.getAttribute('data-auto') === '1') cs.value = cxGuessCat(t.value);
+  });
+  document.addEventListener('toggle', function (e) {
+    var t = e.target;
+    if (t && t.classList && t.classList.contains('cxperf') && t.open) cxPerfLoad(t);
+  }, true);
+  document.addEventListener('keydown', function (e) {
+    var t = e.target;
+    if (t && t.id === 'cxFileBtn' && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); var f = $('cxFile'); if (f) f.click(); }
+  });
+  var dropOf = function (e) { var t = e.target; return t && t.closest ? t.closest('.cxdrop') : null; };
+  document.addEventListener('dragover', function (e) { var d = dropOf(e); if (!d) return; e.preventDefault(); d.classList.add('over'); });
+  document.addEventListener('dragleave', function (e) { var d = dropOf(e); if (d) d.classList.remove('over'); });
+  document.addEventListener('drop', function (e) { var d = dropOf(e); if (!d) return; e.preventDefault(); d.classList.remove('over'); cxImpRead(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]); });
+}
+function cxAct(name, el) {
+  var st = cxState(), id = el ? el.getAttribute('data-id') : '';
+  if (name === 'cxTab') { st.tab = el.getAttribute('data-arg'); st.confirm = ''; return cxDraw(); }
+  if (name === 'cxClearMsg') {
+    S.cxErr = ''; S.cxMsg = ''; S.cxMsgId = '';
+    var bn = el.closest ? el.closest('.banner') : null;
+    if (bn && bn.parentNode) { bn.parentNode.removeChild(bn); return; }
+    return cxDraw();
+  }
+  if (name === 'cxOpen') return cxOpen(id, el.getAttribute('data-back') || '', el.getAttribute('data-focus') || '');
+  if (name === 'cxPull') return cxRun('apiChangesPull', [], 'Reading changes from Google Ads and measuring them against the other communities. This can take a minute or two.', function (r) { cxReload((r.added ? 'Saved ' + commas(r.added) + (r.added === 1 ? ' new change' : ' new changes') : 'No new changes since the last pull') + ' from Google Ads.' + (r.note ? ' ' + r.note : '')); });
+  if (name === 'cxMeasure') return cxRun('apiChangesMeasure', [false], 'Measuring results against the other communities. This can take a minute.', function (r) { cxReload('Measured ' + r.measured + (r.measured === 1 ? ' change' : ' changes') + '.' + (r.failed ? ' ' + r.failed + ' communities had no data and were left out.' : '')); });
+  if (name === 'cxImpOpen') { S.cxImp = { open: true }; return cxDraw(); }
+  if (name === 'cxImpClose') { S.cxImp = { open: false }; return cxDraw(); }
+  if (name === 'cxPasteShow') { S.cxImp.paste = true; return cxDraw(); }
+  if (name === 'cxPasteGo') { var t = $('cxPaste') ? $('cxPaste').value : ''; return cxImpParse(t, 'Pasted table'); }
+  if (name === 'cxImpGo') return cxImpGo();
+  if (name === 'cxCsv') return cxCsvExport(cxFiltered(st, false));
+  if (name === 'cxShow') { var on = el.getAttribute('data-val') === 'on'; return call('apiChangeEdit', [id, { show: on ? null : false }], function () { S.stale = true; cxReload(on ? 'It will show in the report.' : 'Hidden from the report. It stays here.'); }, function (m) { S.cxErr = m; cxDraw(); }); }
+  if (name === 'cxTurnNote') { st.noteFor = id; return cxRenderBody(); }
+  if (name === 'cxTurnCancel') { st.noteFor = ''; return cxRenderBody(); }
+  if (name === 'cxTurnDismiss') return call('apiTurnDismiss', [id, false], function () { cxReload('Marked as not a change.'); }, function (m) { S.cxErr = m; cxDraw(); });
+  if (name === 'cxTurnSave') {
+    var e = { date: $('tnDate').value, acct: el.getAttribute('data-acct'), text: $('tnText').value, cat: $('tnCat').value };
+    setText('tnMsg', 'Saving...');
+    return call('apiAddEvent', [e], function (ctx) { S.context = ctx; st.noteFor = ''; S.stale = true; cxAfterEntry('Added', ctx.added); }, function (m) { setText('tnMsg', m); });
+  }
+  if (name === 'cxEvEdit') { st.editEv = id || ''; return cxRenderBody(); }
+  if (name === 'cxEvSave') {
+    var u = { id: id, date: $('eeDate').value, acct: $('eeAcct').value, cat: $('eeCat').value, text: $('eeText').value, camp: $('eeCamp').value };
+    return call('apiUpdateEvent', [u], function (ctx) { S.context = ctx; st.editEv = ''; S.stale = true; cxAfterEntry('Saved', id); }, function (m) { flash(m); });
+  }
+  if (name === 'cxEvDel') { if (st.confirm !== 'ev' + id) { st.confirm = 'ev' + id; return cxRenderBody(); } st.confirm = ''; return delEvent(id); }
+  if (name === 'cxTidy') {
+    var tf = $(el.getAttribute('data-text')), cf = $(el.getAttribute('data-cat')), mf = el.getAttribute('data-msg');
+    if (!tf || !tf.value.trim()) return setText(mf, 'Write a few words about the change first.');
+    setText(mf, 'Claude is tidying the wording...');
+    return call('apiTidyEntry', [tf.value], function (r) { tf.value = r.text; if (cf) { cf.value = r.cat; cf.setAttribute('data-auto', '0'); } setText(mf, 'Tidied, and nothing was added. Check it, then save.'); }, function (m) { setText(mf, m); });
+  }
+  if (name === 'cxTitleSave') { setText('cxEditMsg', 'Saving...'); return call('apiChangeEdit', [id, { title: $('cxTitle').value }], function () { setText('cxEditMsg', 'Saved.'); S.cxStale = true; S.stale = true; }, function (m) { setText('cxEditMsg', m); }); }
+  if (name === 'cxTitleAi') { setText('cxEditMsg', 'Claude is writing a headline from the numbers...'); return call('apiChangeHeadline', [id], function (r) { $('cxTitle').value = r.title; setText('cxEditMsg', 'Every number was checked against the data. Save it to use it.'); }, function (m) { setText('cxEditMsg', m); }); }
+}
+
+/* ---------- the report: Changes That Paid Off ---------- */
+/* At a Glance: one line that leads to the changes that paid off */
+function cxGlanceLine(R) {
+  var st = R.changes && R.changes.stats;
+  if (!st || !st.wins) return '';
+  var bits = [];
+  if (st.inc >= 1) bits.push('adding about ' + commas(st.inc) + ' conversions');
+  if (st.saved >= 1) bits.push('saving about ' + money(st.saved));
+  return '<div class="cxglance"><span class="n">' + st.wins + '</span><p>' + esc((st.wins === 1 ? 'One change' : st.wins + ' changes') + ' in this period paid off against the communities that were left alone' + (bits.length ? ', ' + bits.join(' and ') : '') + '.') +
+    ' <a href="#" class="noprint" data-view="report" data-sec="s-changes">See what we changed</a></p></div>';
+}
+/* the community list: a context note, and the changes that paid off in this period */
+function cxCommMeta(c) {
+  var R = S.rep, n = 0, bits = [];
+  ((R && R.changes && R.changes.wins) || []).forEach(function (w) { if (w.a === c.id) n++; });
+  if (c.note) bits.push('Has a context note');
+  if (n) bits.push(n === 1 ? '1 change paid off' : n + ' changes paid off');
+  return bits.length ? '<div class="meta">' + esc(bits.join(' \u00B7 ')) + '</div>' : '';
+}
+function cxPins(R) {
+  var wins = (R.changes && R.changes.wins) || [], out = [];
+  wins.forEach(function (w, n) {
+    for (var i = 0; i < R.months.length; i++) { var m = R.months[i].cur; if (m && m.m === w.f.slice(0, 7)) { out.push({ i: i, n: n + 1, tip: (n + 1) + '. ' + cxLabel(w.f, w.t) + '\n' + w.cn + '\n' + w.ti }); break; } }
+  });
+  return out;
+}
+function cxMarker(R) {
+  var M = R.milestone;
+  if (!M || !M.inRange) return { marker: -1 };
+  for (var i = 0; i < R.months.length; i++) { var m = R.months[i].cur; if (m && m.m === M.month) return { marker: i, markerText: M.label }; }
+  return { marker: -1 };
+}
+function secChanges(R) {
+  var C = R.changes || {}, st = C.stats || {}, wk = (C.weeks || 4) * 7, admin = S.boot && S.boot.admin;
+  var h = '<section class="rep" id="s-changes"><div class="eyebrow">Changes That Paid Off</div><h2 class="sec">What we changed, and what it did</h2><p class="intro" id="aiChanges"></p>';
+  if (C.error === 'drive') h += '<div class="empty">The change history needs a one-time permission before it can be read.' + (admin ? ' Settings shows the step.' : ' An admin can turn it on.') + '</div>';
+  else if (!C.wins || !C.wins.length) h += '<div class="empty">' + esc(R.copy.changes || '') + (admin ? ' <button class="link noprint" type="button" data-view="context">Open the Context page</button>' : '') + '</div>';
+  else {
+    h += '<div class="boxes">' + box('Changes that paid off', String(st.wins), esc('of ' + st.measured + ' measured in this period'), '') +
+      (st.inc >= 1 ? box('Extra conversions', '+' + cxN(st.inc), esc('beyond the trend, in the ' + wk + ' days after each change'), '') : '') +
+      (st.saved >= 1 ? box('Spend saved', money(st.saved), esc('against the trend, with conversions holding'), '') : '') + '</div>';
+    h += '<div class="cards">' + C.wins.map(function (w, i) { return cxWinCard(w, i + 1, false); }).join('') + '</div>';
+    h += chartCard('chPins', 'When the changes landed', legend2(R), cxPinsTable(R), 'Numbered markers match the changes above.');
+  }
+  h += '<p class="tiny">Each change is measured on its community: the ' + wk + ' days after it against the ' + (wk * 2) + ' days before, compared with the communities that were left alone over the same days. Only results that clear the usual 95% statistical bar are shown here. ' + (admin ? 'Every measured change, including the ones that did not work, is on the Context page.' : '') + '</p>';
+  return h + '</section>';
+}
+function cxPinsTable(R) {
+  var wins = (R.changes && R.changes.wins) || [];
+  return '<div class="tw"><table class="t"><thead><tr><th>Marker</th><th class="l">Date</th><th class="l">Community</th><th class="l">Change</th><th>Effect</th></tr></thead><tbody>' + wins.map(function (w, i) {
+    var r = w.r; return '<tr><td>' + (i + 1) + '</td><td class="l">' + esc(cxLabel(w.f, w.t)) + '</td><td class="l">' + esc(w.cn) + '</td><td class="l">' + esc(w.ti) + '</td><td>' + esc(r.how === 'saved' ? money(r.sv) + ' saved' : cxSigned(r.lv)) + '</td></tr>';
+  }).join('') + '</tbody></table></div>';
+}
+function milestoneHtml(R) {
+  var M = R.milestone, BA = R.beforeAfter;
+  if (!M || !BA || !BA.before || !BA.after) return '';
+  var lab = M.label, head = /^since /i.test(lab) ? 'Before and ' + lab.charAt(0).toLowerCase() + lab.slice(1) : 'Before and after: ' + lab;
+  var h = '<div class="subhead">' + esc(head) + '</div><div class="boxes">';
+  h += box('Conversions a month', num(BA.after.conv), esc('Before: ' + num(BA.before.conv) + ' a month'), chip(BA.chg.conv, favOf('conv', BA.chg.conv)));
+  h += box('Cost per conversion', money(BA.after.cpa), esc('Before: ' + money(BA.before.cpa)), chip(BA.chg.cpa, favOf('cpa', BA.chg.cpa)));
+  h += box('Conversion rate', rate(BA.after.cvr), esc('Before: ' + rate(BA.before.cvr)), chip(BA.chg.cvr, favOf('cvr', BA.chg.cvr)));
+  if (BA.idx) h += box('Against a year earlier', share(BA.idx.after), esc('of conversions in the same months a year earlier, against ' + share(BA.idx.before) + ' before'), '');
+  return h + '</div><p class="help">' + esc('Monthly averages over full months in this review: ' + BA.before.label + ' before (' + BA.before.months + (BA.before.months === 1 ? ' month' : ' months') + ') and ' + BA.after.label + ' after (' + BA.after.months + (BA.after.months === 1 ? ' month' : ' months') + ').' + (BA.idx ? ' The year-earlier figure takes the season out.' : '')) + '</p>';
+}
+
+/* ---------- Next Year: ideas from the data ---------- */
+function ideaSuggestLoad() {
+  var el = $('ideaSuggest');
+  if (!el) return;
+  if (S.ideaSug) { el.innerHTML = ideaSuggestHtml(); return; }
+  var p = null; try { p = S.params || params(); } catch (e) { p = null; }
+  if (!p || checkParams(p)) return;
+  el.innerHTML = '<p class="help">Looking at this year\u2019s data for ideas...</p>';
+  call('apiSuggestIdeas', [p], function (r) { S.ideaSug = r.ideas || []; var e2 = $('ideaSuggest'); if (e2) e2.innerHTML = ideaSuggestHtml(); }, function () { var e3 = $('ideaSuggest'); if (e3) e3.innerHTML = ''; });
+}
+function ideaSuggestHtml() {
+  var list = S.ideaSug || [];
+  if (!list.length) return '';
+  return '<div class="subhead">Suggested from this year\u2019s data</div>' + list.map(function (x, i) {
+    return '<div class="cxsug"><div><div class="ttl">' + esc(x.title) + '</div><p class="idet">' + esc(x.detail) + '</p><div class="meta">' + esc([x.month ? MONTH[x.month - 1] : 'Any time', x.cat, x.why].filter(function (v) { return v; }).join(' \u00b7 ')) + '</div></div>' +
+      '<div><button class="btn" type="button" data-act="ideaSug" data-i="' + i + '">Add to the board</button></div></div>';
+  }).join('');
+}
+function ideaSug(el) {
+  var x = (S.ideaSug || [])[Number(el.getAttribute('data-i'))];
+  if (!x) return;
+  el.disabled = true; el.textContent = 'Adding...';
+  call('apiAddIdea', [{ title: x.title, detail: x.detail, month: x.month, cat: x.cat, acct: 'all' }], function (d) { S.ideas = d; S.ideaSug = (S.ideaSug || []).filter(function (y) { return y !== x; }); drawIdeas(); }, function (m) { el.disabled = false; el.textContent = 'Add to the board'; flash(m); });
+}
+
+/* ---------- Settings: change history ---------- */
+function chPanelLoad() {
+  var el = $('chPanel');
+  if (!el) return;
+  call('apiChangesStatus', [], function (r) { S.chStatus = r; chPanelDraw(); }, function (m) { el.innerHTML = '<p class="status-msg">' + esc(m) + '</p>'; });
+}
+function chPanelDraw() {
+  var el = $('chPanel'), r = S.chStatus;
+  if (!el || !r) return;
+  var c = r.cfg, h = '';
+  if (!r.drive.ok) h += '<div class="banner"><span class="t">One-time step</span>' + (r.drive.auth ? 'Open the Apps Script editor, choose <b>prAuthorize</b> in the function list, click Run and accept. This lets the report keep its change history in a private Drive folder and save changes every morning.' : esc(r.drive.error || '')) + '</div>';
+  else h += '<p class="help">' + esc(commas(r.changes || 0) + ((r.changes || 0) === 1 ? ' change saved.' : ' changes saved.') + (c.lastPull ? ' Last pulled ' + c.lastPull + '.' : '') + (c.lastMeasure ? ' Last measured ' + c.lastMeasure + '.' : '') + (r.imports && r.imports.length ? ' Last import: ' + r.imports[0].name + ', ' + commas(r.imports[0].added || 0) + ' new, on ' + (validD(r.imports[0].at) ? cxLabel(r.imports[0].at) : r.imports[0].at) + '.' : '')) + '</p>';
+  h += '<div class="grid2">' +
+    '<div class="field"><span class="flabel">Daily save</span><div><label class="check"><input type="checkbox" id="chDaily"' + (c.daily ? ' checked' : '') + '> Save new Google Ads changes every morning</label></div><div class="help">Google keeps change details for 30 days, so saving daily keeps the full history.</div></div>' +
+    '<div class="field"><label for="chWeeks">Measure over</label><select id="chWeeks">' + [2, 4, 6, 8].map(function (w) { return '<option value="' + w + '"' + (c.weeks === w ? ' selected' : '') + '>' + w + ' weeks after each change</option>'; }).join('') + '</select><div class="help">Against twice as many weeks before. Longer windows catch smaller wins at small communities but wait longer for a read.</div></div>' +
+    '<div class="field"><span class="flabel">Recommendations applied automatically</span><div><label class="check"><input type="checkbox" id="chAuto"' + (c.creditAuto ? ' checked' : '') + '> Count them as the team\u2019s changes</label></div><div class="help">The team chose to let Google apply them, so they are measured and credited with everything else.</div></div></div>' +
+    '<div class="formrow"><button class="btn" type="button" data-act="chSave">Save change history settings</button><button class="link" type="button" data-act="chClear">' + (S.chConfirm ? 'Click again to clear every imported change' : 'Clear imported history') + '</button><span class="status-msg" id="chMsg"></span></div>';
+  el.innerHTML = h;
+}
+function chAct(name) {
+  if (name === 'chSave') {
+    setText('chMsg', 'Saving...');
+    return call('apiChangesSettings', [{ daily: $('chDaily').checked, weeks: Number($('chWeeks').value), creditAuto: $('chAuto').checked }], function (c) { S.chStatus.cfg = c; S.cxStale = true; S.stale = true; chPanelDraw(); setText('chMsg', 'Saved.' + (c.daily ? ' Changes are saved every morning.' : '') + ' Measure results again on the Context page to use a new window.'); }, function (m) { setText('chMsg', m); });
+  }
+  if (name === 'chClear') {
+    if (!S.chConfirm) { S.chConfirm = true; return chPanelDraw(); }
+    S.chConfirm = false;
+    setText('chMsg', 'Clearing...');
+    return call('apiChangesClear', ['imports'], function (r) { S.cxStale = true; S.stale = true; chPanelLoad(); setText('chMsg', r.removed ? 'Cleared the imported history. Changes pulled from Google Ads and your entries stay.' : 'There was no imported history to clear.'); }, function (m) { setText('chMsg', m); });
+  }
+}
+
 /* ---------------- events ---------------- */
 function act(name, el) {
   var m = $('exportMenu'); if (m) m.removeAttribute('open');
@@ -1811,6 +2854,15 @@ function act(name, el) {
   if (name === 'addIdea') return addIdea();
   if (name === 'delIdea') return delIdea(el.getAttribute('data-id'));
   if (name === 'closeFlash') { var f = $('flash'); if (f) f.parentNode.removeChild(f); return; }
+  if (name.indexOf('cx') === 0) return cxAct(name, el);
+  if (name === 'chSave' || name === 'chClear') return chAct(name);
+  if (name === 'ideaSug') return ideaSug(el);
+  if (name === 'csvChanges') {
+    if (!S.rep) return;
+    var Rr = S.rep, done = function () { cxCsvExport((S.cx.bundles || []).filter(function (b) { return b.f >= Rr.range.start && b.f <= Rr.range.end; }), 'Vertex changes ' + Rr.range.start + ' to ' + Rr.range.end + '.csv'); };
+    if (S.cx && !S.cxStale) return done();
+    return call('apiChangesGet', [], function (d) { S.cx = d; S.cxStale = false; done(); });
+  }
   settingsAct(name);
 }
 function bindUi() {
@@ -1867,26 +2919,6 @@ function bindUi() {
 }
 init();
 
-</script>
-<script>
-/* phone layer */
-DKB_MOBILE({
-  narrow: 900,
-  layers: [
-    { open: '#present.on', close: function () { closePresent(); } },
-    { open: '#drawer.on', close: function () { closeDrawer(false); } },
-    { open: function () { var m = document.getElementById('exportMenu'); return !!(m && m.open); },
-      close: function () { document.getElementById('exportMenu').open = false; } }
-  ],
-  home: { is: function () { return S.view === 'report'; }, go: function () { showView('report'); } },
-  after: function () {
-    /* close the export sheet when one of its actions is picked or the page is tapped */
-    var m = document.getElementById('exportMenu');
-    if (!m) return;
-    m.addEventListener('click', function (e) { if (e.target === m || e.target.closest('.menu-list button')) setTimeout(function () { m.open = false; }, 0); });
-    document.addEventListener('click', function (e) { if (m.open && !m.contains(e.target)) m.open = false; });
-  }
-});
 </script>
 </body>
 </html>

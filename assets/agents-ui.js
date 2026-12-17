@@ -205,7 +205,7 @@
       '<div class="bv-stage">' +
         '<button type="button" class="bv-desk" data-act="demo:' + k + '" aria-label="Open the ' + nm + ' live demo">' +
           '<span class="bv-chrome" aria-hidden="true"><i></i><i></i><i></i><span>' + nm + ', sample data</span></span>' +
-          '<span class="bv-shot"><img src="' + esc(base + a.shots.desk) + '" alt="' + nm + ' overview: how often AI names the communities, with a score for every AI platform" loading="lazy" decoding="async"></span>' +
+          '<span class="bv-shot"><img src="' + esc(base + a.shots.desk) + '" alt="' + esc(a.shots.alt || (a.name + ' overview: how often AI names the communities, with a score for every AI platform')) + '" loading="lazy" decoding="async"></span>' +
           '<span class="bv-play">' + I.play + 'Open the live demo</span>' +
         '</button>' +
         '<button type="button" class="bv-phone" data-act="demo:' + k + '@@phone" aria-label="Open ' + nm + ' on a phone">' +

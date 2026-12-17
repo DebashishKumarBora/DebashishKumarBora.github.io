@@ -70,5 +70,34 @@ window.DKB_AGENTS = [
       { t: 'Fixes, drafted', img: 'images/mshots/beacon-4.webp', view: 'fixes' }
     ],
     demo: 'https://debashishkumarbora.github.io/demos/beacon/'
+  },
+  {
+    no: '03',
+    k: 'shortlist',
+    name: 'Shortlist',
+    status: 'Live, version 0.5.1',
+    tone: 'new',
+    line: 'Finds jobs every hour, writes a true CV and cover letter for each one, applies only after you approve, and emails the recruiter from your own Gmail.',
+    proof: [
+      ['1 tap', 'apply kit: CV, letter and email', 'apply kit'],
+      ['3', 'ATS parsers it checks a CV against', 'ATS checks'],
+      ['$0', 'to run, on free tools', 'to run']
+    ],
+    stack: ['TypeScript', 'Cloudflare', 'Apps Script', 'Chrome helper'],
+    /* screenshots of the live app, on sample data for made-up companies */
+    shots: { desk: 'images/agents/shortlist/desk.webp', phone: 'images/agents/shortlist/phone.webp', alt: 'Shortlist overview: today\u2019s best job matches, each scored against the CV' },
+    gallery: [
+      { t: 'A true CV for every job', img: 'images/agents/shortlist/g-kit.webp', view: '' },
+      { t: 'Recruiter emails, with replies sorted', img: 'images/agents/shortlist/g-outreach.webp', view: '' },
+      { t: 'Interview prep with practice', img: 'images/agents/shortlist/g-prep.webp', view: '' }
+    ],
+    screens: [
+      { t: 'Today\u2019s best matches', img: 'images/mshots/shortlist-1.webp', view: '' },
+      { t: 'Jobs you can apply to', img: 'images/mshots/shortlist-2.webp', view: '' },
+      { t: 'Recruiter replies', img: 'images/mshots/shortlist-3.webp', view: '' },
+      { t: 'Interview prep', img: 'images/mshots/shortlist-4.webp', view: '' }
+    ],
+    demo: 'https://debashishkumarbora.github.io/shortlist/',
+    repo: 'https://github.com/DebashishKumarBora/shortlist'
   }
 ];

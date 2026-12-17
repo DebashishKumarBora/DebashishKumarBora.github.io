@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script src="../kit/mobile.js"></script>
 <meta charset="utf-8">
 <base target="_top">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -19,6 +18,49 @@
 <meta name="twitter:title" content="Ads Intelligence: ask 16 ad accounts anything">
 <meta name="twitter:description" content="Live demo: a Claude-style chat over Google Ads data with tables, charts, a fix list and Fair Housing guardrails. Sample data, runs in your browser.">
 <meta name="twitter:image" content="https://debashishkumarbora.github.io/images/og/adsintel.jpg">
+<script src="../kit/mobile.js"></script>
+<script src="../kit/kit.js"></script>
+<script>
+/* Live demo: google.script.run reaches the real server code, which runs on
+   sample data in a hidden frame (server.html). The demo opens signed in.
+   Built by Debashish Kumar Bora. */
+(function (W) {
+  'use strict';
+  try { W.localStorage.setItem('sail_ai_session', 'vertexdemo0session0token0for0the0live0demo0only0x'); } catch (e) {}
+  var queue = [], srv = null;
+  function frame() { var f = document.getElementById('demoServer'); return f && f.contentWindow; }
+  function ready() { var w = frame(); return !!(w && w.__READY && w.__EMU); }
+  setInterval(function () { if (queue.length && ready()) { srv = frame(); var q = queue; queue = []; q.forEach(send); } }, 60);
+  function send(j) {
+    setTimeout(function () {
+      var o;
+      try { o = JSON.parse(srv.__EMU.call(j.fn, JSON.stringify(j.args))); } catch (e) { o = { __err: (e && e.message) || String(e) }; }
+      if (o.__err) { if (j.f) j.f(new Error(o.__err)); else if (W.console) console.error(o.__err); }
+      else if (j.s) j.s(o.ok);
+    }, j.fn === 'apiCall' && /^apiChat(Step|Tools)$/.test(j.args[1]) ? 650 : 40);
+  }
+  function runner(s, f) {
+    return new Proxy({}, { get: function (t, k) {
+      if (k === 'withSuccessHandler') return function (h) { return runner(h, f); };
+      if (k === 'withFailureHandler') return function (h) { return runner(s, h); };
+      if (k === 'withUserObject') return function () { return runner(s, f); };
+      return function () { var j = { fn: k, args: [].slice.call(arguments), s: s, f: f }; if (srv || ready()) { srv = frame(); send(j); } else queue.push(j); };
+    } });
+  }
+  var gs = {
+    url: { getLocation: function (cb) { setTimeout(function () { cb({ parameter: {}, parameters: {}, hash: '' }); }, 0); } },
+    history: { replace: function () {}, push: function () {}, setChangeHandler: function () {} },
+    host: { close: function () {}, setHeight: function () {}, setWidth: function () {}, editor: { focus: function () {} } }
+  };
+  Object.defineProperty(gs, 'run', { get: function () { return runner(null, null); } });
+  W.google = { script: gs };
+  if (W.KIT) W.KIT.badge();
+})(window);
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* ===================== Vertex Ads Intelligence ===================== */
 :root{
@@ -717,20 +759,180 @@ ol.todo li{padding:2px 0 2px 2px;line-height:1.5}
 .adblk .chips{display:flex;gap:6px;flex-wrap:wrap}
 .lines.extra{border-style:dashed}
 @media (max-width:640px){ .ln2{grid-template-columns:20px minmax(0,1fr)} .ln2 .rt{grid-column:2;justify-content:flex-end;margin-top:-2px} .ln2 .sub2{grid-column:2} }
-</style>
-<style id="dkb-phone">
-@media (max-width:860px){
-  html.dkb-in-app .mtop{position:sticky;top:0;z-index:20}
+
+/* links that look like links, wherever a text button is used */
+button.lnk,a.lnk{color:var(--ink2);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line2);text-align:left;padding:0;min-height:0;font-size:inherit;background:none;border:0;cursor:pointer}
+button.lnk:hover,a.lnk:hover{color:var(--ink);text-decoration-color:var(--ink)}
+table.t td button.lnk{text-align:left;white-space:nowrap}
+.brief .lnk{text-decoration:none}
+.brief .bl{display:flex;flex-wrap:wrap;gap:6px 16px}
+
+/* status */
+.sttiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.stt{display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:var(--soft);border:1px solid var(--soft);border-radius:10px;padding:12px 14px;min-width:0;min-height:96px}
+.stt:hover{border-color:var(--line2)}
+.stt.on{background:var(--panel);border-color:var(--black)}
+.stt .v{font-family:var(--serif);font-size:28px;line-height:1.1;margin-top:4px}
+.stt .c{font-size:12px;color:var(--mute);margin-top:2px;line-height:1.35}
+.stt.zero .v{color:var(--mute)}
+.stfx .wt{display:flex;align-items:center;gap:8px;font-size:16px}
+.stfx .wt .i{width:16px;height:16px;color:var(--mute)}
+.stacc{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.sta{display:inline-flex;align-items:center;gap:7px;padding:5px 6px 5px 12px;border:1px solid var(--line2);border-radius:999px;background:var(--panel);font-size:13px;color:var(--ink);min-height:34px;max-width:100%}
+.sta:hover{border-color:var(--black)}
+.sta .an{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.sta .n{font-size:11.5px;color:var(--mute);background:var(--soft);border-radius:999px;padding:1px 7px;min-width:22px;text-align:center}
+.sta .dot{width:7px;height:7px;border-radius:50%;background:var(--black);flex:0 0 auto}
+.sta .i{width:14px;height:14px;color:var(--mute)}
+.sta.on{background:var(--on);border-color:var(--on);color:var(--onText)}
+.sta.on .n{background:transparent;color:var(--onText);border:1px solid rgba(var(--heat),.25)}
+.sta.on .dot{background:var(--onText)}
+.sta.on .i{color:var(--onText)}
+.sta.well{border-style:dashed;color:var(--mute);padding-right:12px}
+.stbar{margin-bottom:12px;align-items:center}
+.stbar .stq{flex:1 1 220px;max-width:300px}
+.stbar .stsel{width:auto;max-width:100%}
+.stg > .row .imp{font-size:20px;color:var(--ink2)}
+.stg > .row .tag{min-width:84px;justify-content:center}
+.acsec .stg > .row{min-height:46px;padding:10px 14px}
+.stdiv{margin:18px 2px 8px}
+.stexp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 28px}
+.stexp p{max-width:none}
+.stga{margin:2px 0 14px}
+.sthd{margin-top:4px}
+.stitems{border:1px solid var(--line);border-radius:10px;background:var(--bg);margin-top:4px}
+.sti{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;padding:12px 14px;align-items:start}
+.sti + .sti{border-top:1px solid var(--line)}
+.sti.dim{opacity:.55}
+.stn{color:var(--ink);font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+.stpath{font-size:12.5px;color:var(--mute);margin-top:2px;overflow-wrap:anywhere}
+.stdet{font-size:13.5px;color:var(--ink2);margin-top:6px;line-height:1.45}
+.sttip{font-size:13.5px;color:var(--ink2);margin-top:6px;line-height:1.45;border-left:1px solid var(--line2);padding-left:10px}
+.sttip span{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-right:8px}
+.stsub{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
+.stsub li{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:13px;padding-left:10px;border-left:1px solid var(--line2)}
+.stsub .a{color:var(--ink2)}
+.stsub .m{color:var(--mute)}
+.sti .chips{margin-top:8px}
+.sta2{display:flex;flex-direction:column;align-items:flex-end;gap:8px;font-size:12.5px}
+.stmore{margin-top:10px}
+.stcap{font-size:12.5px;color:var(--mute);margin-top:10px}
+.stach{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px}
+.stach .sp{flex:1}
+.stfoot{margin-top:14px}
+.stfoot p{font-size:12.5px;color:var(--mute);margin-top:4px}
+@media (max-width:1100px){ .sttiles{grid-template-columns:repeat(3,minmax(0,1fr))} }
+@media (max-width:860px){ .stexp{grid-template-columns:1fr} }
+@media (max-width:640px){
+  .sttiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .stg > .row .tag{min-width:0}
+  .stt{min-height:0;padding:10px 12px}
+  .stt .v{font-size:24px}
+  .stacc{flex-wrap:nowrap;overflow-x:auto;margin-left:-16px;margin-right:-16px;padding:0 16px 4px;scrollbar-width:none}
+  .stacc::-webkit-scrollbar{display:none}
+  .sta{flex:0 0 auto}
+  .stbar .stq{max-width:none;flex-basis:100%}
+  .stbar .stsel{flex:1 1 calc(50% - 10px)}
+  .sti{grid-template-columns:1fr}
+  .stach .sp{flex-basis:100%;height:0}
+  .sta2{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:10px 14px}
 }
+
+/* changes */
+.chtiles{grid-template-columns:repeat(6,minmax(0,1fr))}
+.chsec{margin:6px 0 18px}
+.chsh{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:6px 2px 10px}
+.chsh h2{font-size:22px;font-weight:400}
+.chday{margin:16px 2px 8px}
+.chr > .row{grid-template-columns:auto minmax(0,1fr) auto auto}
+.chr .tag.chk{min-width:84px;justify-content:center;background:var(--soft);border-color:var(--soft);color:var(--ink2)}
+.chr.hurt{border-color:var(--gold)}
+.chb{display:inline-flex;flex-direction:column;align-items:flex-end;gap:1px;font-size:11.5px;color:var(--mute);white-space:nowrap;text-align:right}
+.chb .num{font-family:var(--serif);font-size:19px;line-height:1.1;color:var(--ink)}
+.chb .num small{font-family:var(--sans);font-size:11.5px;color:var(--mute);margin-left:4px}
+.chb .vw{font-size:12px;color:var(--ink2)}
+.chb.flat .vw,.chb.wait .vw{color:var(--mute)}
+.chb.helped .num{color:var(--ink)}
+.chb.hurt{color:var(--ink)}
+.chb.hurt .num{border-bottom:1px solid var(--gold)}
+.chb.flat .num,.chb.wait .num{color:var(--mute)}
+.chb.wait{font-size:12px}
+.chv{border:1px solid var(--line);border-left:2px solid var(--black);border-radius:10px;padding:12px 14px;margin:4px 0 14px;background:var(--bg)}
+.chv.hurt{border-left-color:var(--gold)}
+.chv.flat,.chv.mixed{border-left-color:var(--line2)}
+.chv .cvh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+.chv .cvh .serif{font-size:19px;color:var(--ink)}
+.chv p{margin-bottom:6px;max-width:none}
+.nx{font-size:14px;color:var(--ink2)}
+.nx span{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-right:8px}
+.chcv .cvw{padding:4px 14px 0}
+.chcv svg{display:block;width:100%;height:160px;overflow:visible}
+.chcv rect.b{fill:var(--line2)}
+.chcv rect.c{fill:var(--gold)}
+.chcv rect.l{fill:var(--soft2)}
+.chcv rect.a{fill:var(--black)}
+.chcv line.avg,.chcv line.act{stroke:var(--ink2);stroke-width:1.5;stroke-dasharray:0}
+.chcv line.act{stroke:var(--black)}
+.chcv line.exp{stroke:var(--gray);stroke-width:1.5;stroke-dasharray:5 4}
+.chcv line.mk{stroke:var(--gold);stroke-width:1}
+.chcv line.ax{stroke:var(--line2);stroke-width:1}
+.chcv text{font-size:10.5px;fill:var(--mute);font-family:var(--sans)}
+.chcv .lg{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:12px;color:var(--mute);padding:6px 14px 12px}
+.chcv .lg i{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px;border-radius:2px}
+.chcv .lg i.b{background:var(--line2)} .chcv .lg i.l{background:var(--soft2)} .chcv .lg i.a{background:var(--black)}
+.chcv .lg i.ln{height:0;width:14px;border-top:1.5px solid var(--black);border-radius:0;vertical-align:3px}
+.chcv .lg i.ln.exp{border-top:1.5px dashed var(--gray)}
+table.t td b.net{font-weight:400;color:var(--ink);border-bottom:1px solid var(--line2)}
+.chtx{margin:2px 0 12px 20px;color:var(--ink2);font-size:14px}
+.chtx li{padding:2px 0}
+.chkinds{margin:4px 0 10px}
+.chkinds .num{font-weight:400;color:var(--ink);margin-left:2px}
+.chwin{font-size:13px;color:var(--mute)}
+.chdt{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mute)}
+.chdt .in{width:auto;min-height:36px;padding:6px 8px}
+.chdiff td.tx{max-width:420px}
+.tk.chread .hl .ch{margin-right:6px;vertical-align:1px}
+/* bin */
+.binbar{align-items:center;margin-bottom:10px}
+.binbar .sp{flex:1}
+.binbar .stsel{width:auto}
+.binbar .chk{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink2);cursor:pointer;margin:0}
+.bint td .em{font-size:12px;color:var(--mute);margin-top:2px}
+.bint td input{margin-top:3px}
+@media (max-width:1100px){ .chtiles{grid-template-columns:repeat(3,minmax(0,1fr))} }
+@media (max-width:640px){
+  .chtiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .chr > .row{grid-template-columns:minmax(0,1fr) auto}
+  .chr > .row .tag.chk{display:none}
+  .chb .num{font-size:17px}
+  .chcv svg{height:130px}
+}
+
+.chp .ph{align-items:flex-start}
+.chat{font-size:13px;color:var(--mute);margin-top:6px}
+.chtop{display:flex;flex-direction:column;align-items:flex-end;gap:10px;min-width:0}
+.chrange{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:flex-end;gap:8px}
+.chrl{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mute)}
+.chrl .in{min-height:38px;padding:6px 10px;width:auto;min-width:170px}
+.chshow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0 4px}
+.chsl{font-size:12.5px;color:var(--mute);margin-right:2px}
+.chtg{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;min-height:34px}
+.chtg .num{color:var(--mute)}
+.chtg .sw{width:26px;height:15px;border-radius:999px;background:var(--line);position:relative;flex:none;transition:background .15s}
+.chtg .sw::after{content:"";position:absolute;top:2px;left:2px;width:11px;height:11px;border-radius:50%;background:var(--bg);transition:left .15s}
+.chtg.on .sw{background:var(--ink)}
+.chtg.on .sw::after{left:13px}
+.chtg:not(.on){color:var(--mute)}
+.chtg:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.chhid{font-size:13px;color:var(--mute);margin:4px 0 0}
+.chdiff td.chm{color:var(--mute);font-size:12.5px;min-width:200px}
+@media (max-width:760px){.chtop{align-items:stretch;width:100%}.chrange{justify-content:flex-start}.chrl{flex:1}.chrl .in{width:100%}.chp .ph{flex-direction:column}}
 </style>
 </head>
 <body>
+<iframe id="demoServer" src="server.html" title="Sample server" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;border:0;left:-9999px;top:0;visibility:hidden"></iframe>
 <div id="root"><div class="boot"><span class="wm">VERTEX</span><span class="caps">Ads Intelligence</span></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="../kit/kit.js"></script>
-<script src="engine.js"></script>
-<script src="tools.js"></script>
-<script src="mock.js"></script>
 <script>
 /* ===================== Vertex Ads Intelligence, page ===================== */
 var BOOT = window.__BOOT__ || { me: '', first: '', admin: false, ready: { ads: false, ai: false }, periods: [], accounts: [] };
@@ -778,7 +980,7 @@ var IC = {
   trend: '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>', tag: '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.2"/>', trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
   download: '<path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 20h16"/>', shuffle: '<path d="M4 7h3c5 0 5 10 10 10h3M4 17h3c2 0 3-1.6 4-3.4M13 9.4C14 7.6 15 7 17 7h3"/><path d="M18 4l2 3-2 3M18 14l2 3-2 3"/>', layers: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
 
-  bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/>',
+  bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/>', pulse: '<path d="M3 12h4l2.5-6 5 12 2.5-6h4"/>', history: '<path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.6"/><path d="M4 4v4.6h4.6"/><path d="M12 8v4.5l3 1.8"/>',
   spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>', monday: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 1.8-2M4 12l1 1 1.8-2M4 18l1 1 1.8-2"/>'
 };
 function ic(n){ return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + (IC[n] || '') + '</svg>'; }
@@ -845,15 +1047,17 @@ function startApp(){
   call('apiChats').then(function(r){ if (r && r.ok){ S.chats = r.chats; renderSide(); } });
   call('apiProjects').then(function(r){ if (r && r.ok){ S.projects = r.projects; if (S.view === 'projects') renderProjects(); } });
   call('apiAlertsCached', 30).then(function(r){ if (r && r.ok && r.alerts && r.today && !S.alerts){ alTake(r); renderSide(); } });
+  call('apiChangesCached').then(function(r){ if (r && r.ok && r.changes && !S.changes){ chTake(r); S.chStale = !!r.stale; renderSide(); var be = $('brief'); if (be && S.brief) be.innerHTML = briefHtml(); } });
+  call('apiStatusCached').then(function(r){ if (r && r.ok && r.status && !S.status){ stTake(r); S.stStale = !!r.stale; renderSide(); var be = $('brief'); if (be && S.brief) be.innerHTML = briefHtml(); } });
 }
 function renderSide(){
-  var nav = [['chat', 'Chat', 'chat'], ['projects', 'Projects', 'folder'], ['explore', 'Explore', 'explore'], ['alerts', 'Alerts', 'bell'], ['audit', 'Audit', 'audit']];
+  var nav = [['chat', 'Chat', 'chat'], ['projects', 'Projects', 'folder'], ['explore', 'Explore', 'explore'], ['alerts', 'Alerts', 'bell'], ['status', 'Status', 'pulse'], ['changes', 'Changes', 'history'], ['audit', 'Audit', 'audit']];
   if (BOOT.owner) nav.push(['admin', 'Admin', 'users']);
   var navOn = S.view === 'project' ? 'projects' : S.view;
-  if (BOOT.admin) nav.splice(5, 0, ['settings', 'Settings', 'gear']);
+  if (BOOT.admin) nav.splice(7, 0, ['settings', 'Settings', 'gear']);
   var h = '<div class="brand"><span class="wm">VERTEX</span><span class="caps">Ads Intelligence</span></div>'
     + '<button class="newchat" data-act="newChat">' + ic('plus') + '<span>New chat</span></button>'
-    + '<nav class="nav" aria-label="Sections">' + nav.map(function(n){ return '<button class="' + (navOn === n[0] ? 'on' : '') + '" data-act="nav" data-arg="' + n[0] + '">' + ic(n[2]) + '<span>' + n[1] + '</span>' + (n[0] === 'alerts' && S.alerts && alBadge() ? '<span class="nb" aria-label="' + alBadge() + ' critical or high alerts">' + alBadge() + '</span>' : '') + '</button>'; }).join('') + '</nav>'
+    + '<nav class="nav" aria-label="Sections">' + nav.map(function(n){ return '<button class="' + (navOn === n[0] ? 'on' : '') + '" data-act="nav" data-arg="' + n[0] + '">' + ic(n[2]) + '<span>' + n[1] + '</span>' + (n[0] === 'alerts' && S.alerts && alBadge() ? '<span class="nb" aria-label="' + alBadge() + ' critical or high alerts">' + alBadge() + '</span>' : '') + (n[0] === 'status' && S.status && stBadge() ? '<span class="nb" aria-label="' + stBadge() + ' things not running">' + stBadge() + '</span>' : '') + (n[0] === 'changes' && S.changes && chHurt().length ? '<span class="nb" aria-label="' + chHurt().length + ' changes may have hurt results">' + chHurt().length + '</span>' : '') + (n[0] === 'admin' && BOOT.bin ? '<span class="nb" aria-label="' + BOOT.bin + ' items in the Bin">' + BOOT.bin + '</span>' : '') + '</button>'; }).join('') + '</nav>'
     + '<div class="recents" id="recents">' + recentsHtml() + '</div>'
     + '<button class="who" data-act="prefs" title="Your preferences"><span class="wr"><span>' + esc(BOOT.me) + '</span>' + ic('gear') + '</span><span class="st"><span class="dot' + (BOOT.ready.ads ? ' ok' : '') + '"></span>' + (BOOT.ready.ads ? 'Google Ads \u00b7 ' + S.accounts.length + ' accounts' : 'Google Ads not connected') + '</span></button>';
   $('side').innerHTML = h;
@@ -863,12 +1067,14 @@ function go(v){
   var el = $('view');
   el.className = v === 'chat' ? 'chat' : 'page';
   if (el.scrollTop) el.scrollTop = 0;
-  $('mtitle').textContent = { chat: S.chat ? S.chat.title : 'Ads Intelligence', explore: 'Explore', alerts: 'Alerts', audit: 'Audit', settings: 'Settings', admin: 'Admin', projects: 'Projects', project: S.project ? S.project.name : 'Project' }[v];
+  $('mtitle').textContent = { chat: S.chat ? S.chat.title : 'Ads Intelligence', explore: 'Explore', alerts: 'Alerts', status: 'Status', changes: 'Changes', audit: 'Audit', settings: 'Settings', admin: 'Admin', projects: 'Projects', project: S.project ? S.project.name : 'Project' }[v];
   if (v === 'chat') renderChat();
   else if (v === 'projects') renderProjects();
   else if (v === 'project') renderProject();
   else if (v === 'explore') renderExplore();
   else if (v === 'alerts'){ renderAlerts(); loadAlerts(false); }
+  else if (v === 'status'){ renderStatus(); loadStatus(false); }
+  else if (v === 'changes'){ renderChanges(); loadChanges(); }
   else if (v === 'audit'){ renderAudit(); if (!S.audit) loadAudit(); }
   else if (v === 'settings'){ renderSettings(); loadAdmin(); }
   else if (v === 'admin'){ renderPeople(); loadPeople(); }
@@ -877,8 +1083,8 @@ function go(v){
 function openSide(){ $('side').classList.add('open'); $('scrim').classList.add('on'); }
 function closeSide(){ var s = $('side'); if (s){ s.classList.remove('open'); $('scrim').classList.remove('on'); } }
 function notReady(what){
-  if (what === 'ads' && !BOOT.ready.ads) return '<div class="notice"><h3>Google Ads is not connected yet</h3><p>' + (BOOT.admin ? 'Add the Google Ads details under Settings, then come back here.' : 'Ask your admin to connect Google Ads.') + '</p>' + (BOOT.admin ? '<div style="margin-top:12px"><button class="btn dark" data-act="go" data-arg="settings">Open Settings</button></div>' : '') + '</div>';
-  if (what === 'ai' && !BOOT.ready.ai) return '<div class="notice"><h3>Claude is not connected yet</h3><p>' + (BOOT.admin ? 'Add the Claude API key under Settings to start chatting.' : 'Ask your admin to add the Claude API key.') + '</p></div>';
+  if (what === 'ads' && !BOOT.ready.ads) return '<div class="notice"><h3>Google Ads is not connected yet</h3><p>' + (BOOT.admin ? 'Add the Google Ads details under Settings, then come back here.' : 'Ask an admin to connect Google Ads.') + '</p>' + (BOOT.admin ? '<div style="margin-top:12px"><button class="btn dark" data-act="go" data-arg="settings">Open Settings</button></div>' : '') + '</div>';
+  if (what === 'ai' && !BOOT.ready.ai) return '<div class="notice"><h3>Claude is not connected yet</h3><p>' + (BOOT.admin ? 'Add the Claude API key under Settings to start chatting.' : 'Ask an admin to add the Claude API key.') + '</p></div>';
   return '';
 }
 
@@ -897,13 +1103,13 @@ function composerHtml(where){
     + '<button class="chip" id="chatRange" data-act="drpChat">' + ic('cal') + '<span>' + esc(rangeLabel(S.ctx)) + '</span>' + ic('down') + '</button>'
     + '<button class="chip deep' + (S.deep ? ' on' : '') + '" data-act="deepToggle" aria-pressed="' + !!S.deep + '" title="More steps, the strongest model and a full report">' + ic('layers') + '<span>Deep analysis</span></button>'
     + (S.running ? '<button class="send" data-act="stop" aria-label="Stop">' + ic('stop') + '</button>' : '<button class="send" id="sendBtn" data-act="send" aria-label="Send"' + (S.draft.trim() || S.atts.length ? '' : ' disabled') + '>' + ic('send') + '</button>')
-    + '</div><div id="popHost"></div></div>' + (where === 'dock' ? '<div class="hint">Demo: answers are prewritten from sample data. The real tool runs Claude on live Google Ads data.</div>' : '');
+    + '</div><div id="popHost"></div></div>' + (where === 'dock' ? '<div class="hint">Answers come from live Google Ads data. Check anything important before acting on it.</div>' : '');
 }
 function renderChat(){
   var el = $('view'), c = S.chat;
   var proj = (c && c.project) || S.composeProject;
   if (!c || !c.display || !c.display.length){
-    el.innerHTML = '<div class="thread" id="thread"><div class="col">' + (proj ? crumbHtml(proj, '') : '') + '<div class="hello"><h1>' + esc(proj ? proj.name : greeting()) + '</h1><div class="rule"></div><p class="sub">' + (proj ? 'New chat in this project. Claude reads the project instructions and knowledge first.' : 'Ask anything about Vertex\u2019s Google Ads accounts. This demo answers from sample data for 16 fictional communities.') + '</p>'
+    el.innerHTML = '<div class="thread" id="thread"><div class="col">' + (proj ? crumbHtml(proj, '') : '') + '<div class="hello"><h1>' + esc(proj ? proj.name : greeting()) + '</h1><div class="rule"></div><p class="sub">' + (proj ? 'New chat in this project. Claude reads the project instructions and knowledge first.' : 'Ask anything about Vertex\u2019s Google Ads accounts. Answers come straight from live data.') + '</p>'
       + notReady('ads') + notReady('ai') + composerHtml('hello')
       + '<div class="sugg">' + SUGG.map(function(s, i){ return '<button data-act="suggest" data-arg="' + i + '"><span class="caps">' + esc(s[0]) + '</span>' + esc(s[1]) + '</button>'; }).join('') + '</div></div></div></div>';
   } else {
@@ -1170,7 +1376,7 @@ function tableW(spec, results){
     + '<div class="wf"><span>' + esc(srcLine(res)) + '</span><span>' + (total > lim ? '<button data-act="allTb" data-arg="' + wid + '">' + (showAll ? 'Show fewer' : 'Show all ' + Math.min(total, 200)) + '</button> ' : '') + '<button data-act="csv" data-arg="' + esc(spec.source) + '|' + esc(keys.join(',')) + '">Copy as CSV</button> <button data-act="resSheet" data-arg="' + esc(spec.source) + '">Google Sheet</button>' + (res.spec ? ' <button data-act="resExplore" data-arg="' + esc(spec.source) + '">Open in Explore</button>' : '') + '</span></div></div>';
   return h;
 }
-function srcLine(res){ return 'Sample data' + (res.label ? ' \u00b7 ' + res.label : ''); }
+function srcLine(res){ return 'Live from Google Ads' + (res.label ? ' \u00b7 ' + res.label : ''); }
 function csvOf(res, keys){
   var g = keys.map(function(k){ return colGetter(k, res); });
   var lines = [keys.map(function(k){ return '"' + label(k, res).replace(/"/g, '""') + '"'; }).join(',')];
@@ -1251,7 +1457,7 @@ var QUICK = [
 function renderReport(){
   var s = S.ex.spec, el = $('view');
   var dimOpts = function(v, none){ return (none ? '<option value="">None</option>' : '') + DIMS.map(function(d){ return '<option value="' + d[0] + '"' + (v === d[0] ? ' selected' : '') + '>' + d[1] + '</option>'; }).join(''); };
-  var h = '<div class="wrap">' + toolCrumb('Custom report') + '<div class="ph"><div><h1>Custom report</h1><p>Pick accounts, a breakdown and metrics. In this demo, every number comes from sample data.</p></div>'
+  var h = '<div class="wrap">' + toolCrumb('Custom report') + '<div class="ph"><div><h1>Custom report</h1><p>Pick accounts, a breakdown and metrics. Every number comes straight from Google Ads.</p></div>'
     + '<div class="bar">' + viewsHtml() + '</div></div>' + notReady('ads')
     + '<div class="card"><div class="bar" style="position:relative">'
     + '<div class="fld"><span>Accounts</span><button class="pick" data-act="exPop" data-arg="acct"><span>' + esc(acctsLabel(s.accounts)) + '</span>' + ic('down') + '</button></div>'
@@ -1385,7 +1591,7 @@ function findingsHtml(){
       h += '<div class="body"><div class="lab">What we found</div><p>' + esc(x.detail) + '</p><div class="lab">How to fix it</div><p>' + esc(x.fix) + '</p>';
       if (x.items && x.items.length) h += '<div class="wd"><div class="tw"><table class="t"><thead><tr>' + x.itemColumns.map(function(c){ return '<th>' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>' + x.items.map(function(r){ return '<tr>' + r.map(function(v){ return '<td class="tx">' + esc(pretty(v)) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>' + (x.itemCount > x.items.length ? '<div class="wf"><span>Showing ' + x.items.length + ' of ' + x.itemCount + '</span></div>' : '') + '</div>';
       var payload = esc(JSON.stringify({ title: x.title, why: x.detail, fix: x.fix, account: x.account, link: x.link }));
-      h += '<div class="bar"><a class="btn sm" href="' + esc(x.link) + '" target="_blank" rel="noopener">' + ic('ext') + 'Open in Google Ads</a><button class="btn sm" data-act="askFinding" data-arg="' + esc(x.key) + '">' + ic('spark') + 'Ask Claude</button><button class="btn sm" data-act="monday" data-arg="' + payload + '">' + ic('monday') + 'Add to monday.com</button><button class="btn sm" data-act="dismiss" data-arg="' + esc(x.key) + '">' + (dis ? 'Restore' : 'Dismiss for 30 days') + '</button><button class="btn sm" data-act="closeF" data-arg="' + esc(k) + '" style="margin-left:auto">' + ic('x') + 'Close</button></div></div>';
+      h += '<div class="bar"><a class="btn sm" href="' + esc(x.link) + '" target="_blank" rel="noopener">' + ic('ext') + 'Open in Google Ads</a><button class="btn sm" data-act="askFinding" data-arg="' + esc(x.key) + '">' + ic('spark') + 'Ask Claude</button><button class="btn sm" data-act="monday" data-arg="' + payload + '">' + ic('monday') + 'Add to monday.com</button><button class="btn sm" data-act="dismiss" data-arg="' + esc(x.key) + '">' + (dis ? 'Restore' : 'Dismiss for 30 days') + '</button>' + (BOOT.admin ? '<button class="btn sm" data-act="auRemove" data-arg="' + esc(x.key) + '">' + ic('trash') + 'Remove</button>' : '') + '<button class="btn sm" data-act="closeF" data-arg="' + esc(k) + '" style="margin-left:auto">' + ic('x') + 'Close</button></div></div>';
     }
     return h + '</div>';
   }).join('') + (list.length > 200 ? '<div class="caps">Showing the first 200 of ' + list.length + '.</div>' : '');
@@ -1415,7 +1621,7 @@ function renderSettings(){
   var hours = [0, 5, 6, 7, 8, 9, 10, 12, 14, 18];
   el.innerHTML = '<div class="wrap"><div class="ph"><div><h1>Settings</h1><p>Only admins see this page. Keys stay on the server and are never sent to anyone’s browser. Leave a box empty to keep what is saved.</p></div></div>'
     + '<div class="card"><h3>Google Ads</h3><div class="d">' + (a.creds.ready && a.accounts && !a.adsError ? 'Connected. ' + a.accounts + ' accounts under ' + esc(a.creds.managerId) + '.' : (a.creds.ready ? 'Details are saved, but Google Ads has not accepted them yet.' : 'Not connected yet. Use the same details as the Ads Command Center.')) + '</div>' + (a.adsError ? '<div class="notice" style="margin:0 0 14px"><h3>Google Ads said</h3><p>' + esc(a.adsError) + '</p></div>' : '') + '<div class="f">'
-    + fld('sDev', 'Developer token', a.creds.devToken, 'password') + fld('sMgr', 'Manager account ID', a.creds.managerId, 'text', '123-456-7890') + fld('sCid', 'OAuth client ID', a.creds.clientId, 'password')
+    + fld('sDev', 'Developer token', a.creds.devToken, 'password') + fld('sMgr', 'Manager account ID', a.creds.managerId, 'text', '910-785-3380') + fld('sCid', 'OAuth client ID', a.creds.clientId, 'password')
     + fld('sSec', 'OAuth client secret', a.creds.hasSecret ? 'hidden' : '', 'password') + fld('sRef', 'Refresh token', a.creds.hasRefresh ? 'hidden' : '', 'password') + fld('sVer', 'API version', a.creds.apiVersion, 'text', 'v21') + '</div></div>'
     + '<div class="card"><h3>Claude</h3><div class="d">' + (a.ai.hasKey ? 'Connected with model ' + esc(a.ai.model) + '.' : 'Add an Anthropic API key to turn on Chat.') + '</div><div class="f">'
     + fld('sKey', 'Anthropic API key', a.ai.key, 'password', 'sk-ant-...') + '<div><label for="sModel">Model</label><input id="sModel" value="' + esc(a.ai.model) + '"><div class="h">For example claude-sonnet-5-5, or claude-opus-5-5 for the deepest analysis.</div></div>'
@@ -1426,7 +1632,7 @@ function renderSettings(){
     + '<div class="card"><h3>People</h3><div class="d">' + (BOOT.owner ? 'The team code, who can sign in and the sign in activity are on the Admin page.' : 'Only ' + esc(a.owner) + ' can change the team code or who can sign in.') + '</div>' + (BOOT.owner ? '<button class="btn" data-act="nav" data-arg="admin">' + ic('users') + 'Open Admin</button>' : '') + '</div>'
     + '<div class="card"><h3>monday.com</h3><div class="d">"Add to monday.com" creates an item with the details on this board.</div><div class="f">'
     + fld('sMon', 'API token', a.monday.hasToken ? 'hidden' : '', 'password') + '<div><label for="sBoard">Board link or ID</label><input id="sBoard" value="' + esc(a.monday.board || '') + '" placeholder="https://yourteam.monday.com/boards/123"></div></div></div>'
-    + '<div class="card"><h3>Audit</h3><div class="d">Run the audit automatically every morning, and set what counts as wasted spend.</div><div class="f">'
+    + '<div class="card"><h3>Audit</h3><div class="d">Run the audit, the alerts, the Status check and the Changes check automatically every morning, and set what counts as wasted spend.</div><div class="f">'
     + '<div><label for="sHour">Daily run</label><select id="sHour">' + hours.map(function(h){ return '<option value="' + h + '"' + (a.audit.hour === h ? ' selected' : '') + '>' + (h ? (h > 12 ? (h - 12) + ' PM' : h + (h === 12 ? ' PM' : ' AM')) + ' Central' : 'Off, run by hand') + '</option>'; }).join('') + '</select></div>'
     + '<div><label for="sWT">Wasted search term, at least</label><input id="sWT" inputmode="decimal" value="' + a.audit.wasteTerm + '"><div class="h">Dollars in 30 days with no conversions.</div></div>'
     + '<div><label for="sWK">Wasted keyword, at least</label><input id="sWK" inputmode="decimal" value="' + a.audit.wasteKeyword + '"></div></div></div>'
@@ -1720,7 +1926,7 @@ ACT.newProject = function(){ openModal({ kind: 'project' }); };
 ACT.editProject = function(){ openModal({ kind: 'project', edit: true }); };
 MODALS.project = function(m){
   var p = m.edit ? S.project : { name: '', description: '' };
-  return { title: m.edit ? 'Edit project' : 'New project', html: '<label class="l" for="mpName">Name</label><input class="in" id="mpName" maxlength="80" value="' + esc(p.name) + '" placeholder="Harbor Commons lease-up, Q4"><label class="l" for="mpDesc">What are you trying to do?</label><textarea class="in" id="mpDesc" style="min-height:90px" maxlength="400" placeholder="Fill the remaining 2 bedrooms before December with a fresh search campaign.">' + esc(p.description || '') + '</textarea>',
+  return { title: m.edit ? 'Edit project' : 'New project', html: '<label class="l" for="mpName">Name</label><input class="in" id="mpName" maxlength="80" value="' + esc(p.name) + '" placeholder="Norra lease-up, Q4"><label class="l" for="mpDesc">What are you trying to do?</label><textarea class="in" id="mpDesc" style="min-height:90px" maxlength="400" placeholder="Fill the remaining 2 bedrooms before December with a fresh search campaign.">' + esc(p.description || '') + '</textarea>',
     foot: '<button class="btn" data-act="closeModal">Cancel</button><button class="btn dark" data-act="mpSave">' + (m.edit ? 'Save' : 'Create project') + '</button>' };
 };
 ACT.mpSave = function(){
@@ -1730,7 +1936,7 @@ ACT.mpSave = function(){
   call('apiProjectSave', o).then(function(r){ if (!r || !r.ok){ toast((r && r.error) || 'Not saved.'); return; } closeModal(); S.projects = null; if (isNew){ openProject(r.project.id); toast('Project created.'); } else pjSaved(r, 'Saved.'); });
 };
 ACT.pjInstr = function(){ openModal({ kind: 'instr' }); };
-MODALS.instr = function(){ return { title: 'Project instructions', wide: true, html: '<p class="d">Claude follows these in every chat in this project. Keep them short and specific.</p><textarea class="in" id="miText" maxlength="8000" placeholder="Write for Harbor Commons in a warm, modern voice. Always mention the rooftop and the river trail. Focus on 2 bedroom availability. Compare with the same period last year when talking about results.">' + esc(S.project.instructions || '') + '</textarea>', foot: '<button class="btn" data-act="closeModal">Cancel</button><button class="btn dark" data-act="miSave">Save instructions</button>' }; };
+MODALS.instr = function(){ return { title: 'Project instructions', wide: true, html: '<p class="d">Claude follows these in every chat in this project. Keep them short and specific.</p><textarea class="in" id="miText" maxlength="8000" placeholder="Write for Norra in a warm, modern voice. Always mention the rooftop and the Blue Line. Focus on 2 bedroom availability. Compare with the same period last year when talking about results.">' + esc(S.project.instructions || '') + '</textarea>', foot: '<button class="btn" data-act="closeModal">Cancel</button><button class="btn dark" data-act="miSave">Save instructions</button>' }; };
 ACT.miSave = function(){ call('apiProjectSave', { id: S.project.id, instructions: val('miText') }).then(function(r){ pjSaved(r, 'Instructions saved.'); }); };
 ACT.pjAddText = function(){ openModal({ kind: 'addText' }); };
 MODALS.addText = function(){ return { title: 'Add text content', wide: true, html: '<label class="l" for="mtName">Title</label><input class="in" id="mtName" maxlength="120" placeholder="November specials"><label class="l" for="mtText">Content</label><textarea class="in" id="mtText" placeholder="Paste notes, specials, floor plans, brand voice, past results..."></textarea>', foot: '<button class="btn" data-act="closeModal">Cancel</button><button class="btn dark" data-act="mtSave">Add to project</button>' }; };
@@ -1843,7 +2049,7 @@ function renderExplore(){
   if (S.toolId === 'report') return renderReport();
   if (S.toolId && TOOLS[S.toolId]) return renderTool();
   var el = $('view'), q = (S.tq || '').toLowerCase();
-  var h = '<div class="wrap"><div class="ph"><div><h1>Explore</h1><p>Tools for creating, diagnosing and improving Vertex’s Google Ads. In this demo, every number comes from sample data.</p></div><input class="in" style="max-width:280px" placeholder="Search tools" value="' + esc(S.tq || '') + '" data-on="tq" aria-label="Search tools"></div>' + notReady('ads') + '<div id="tgal">' + galleryHtml(q) + '</div></div>';
+  var h = '<div class="wrap"><div class="ph"><div><h1>Explore</h1><p>Tools for creating, diagnosing and improving Vertex’s Google Ads. Every number comes straight from Google Ads.</p></div><input class="in" style="max-width:280px" placeholder="Search tools" value="' + esc(S.tq || '') + '" data-on="tq" aria-label="Search tools"></div>' + notReady('ads') + '<div id="tgal">' + galleryHtml(q) + '</div></div>';
   el.innerHTML = h;
 }
 function galleryHtml(q){
@@ -2390,7 +2596,7 @@ RENDER.terms = function(r, ui){
     + r.themes.map(function(x){ var open = ui.open === x.name;
       return '<tr data-act="trOpen" data-arg="' + esc(x.name) + '" style="cursor:pointer"><td class="tx">' + esc(x.name) + (x.sensitive ? ' <span class="ch warn">Keep running</span>' : '') + '</td><td class="r">' + x.count + '</td><td class="r">' + money(x.cost) + '</td><td><span class="hb" style="grid-template-columns:minmax(0,1fr) auto;padding:0"><span class="b"><i style="width:' + (x.cost / mx * 100).toFixed(1) + '%"></i></span><span class="v" style="font-size:12px">' + x.share.toFixed(0) + '%</span></span></td><td class="r">' + fmt(x.conversions, 'num') + '</td><td class="r">' + (x.cpa === null ? 'n/a' : money(x.cpa)) + '</td><td class="r">' + money(x.waste) + '</td></tr>'
         + (open ? '<tr><td colspan="7" style="background:var(--soft);padding:10px 12px">' + (x.sensitive ? '<p style="color:var(--ink2);font-size:13px;margin-bottom:8px">These searches mention a protected class. Do not exclude them, since that could look like steering under Fair Housing. Leave them running.</p>' : '') + simpleTable([['Search', 'text'], ['Account', 'text'], ['Clicks', 'int'], ['Cost', 'money'], ['Conv.', 'num']], x.terms, { style: 'margin:0' }) + '</td></tr>' : '');
-    }).join('') + '</tbody></table></div><div class="wf"><span>Sample data · ' + esc(r.range) + '</span><button data-act="trCsv">Copy as CSV</button></div></div>';
+    }).join('') + '</tbody></table></div><div class="wf"><span>Live from Google Ads · ' + esc(r.range) + '</span><button data-act="trCsv">Copy as CSV</button></div></div>';
   return h;
 };
 ACT.trOpen = function(n){ var ui = S.tres.terms.ui; ui.open = ui.open === n ? null : n; rerenderRes(); };
@@ -2520,7 +2726,7 @@ ACT.webTest = function(id){ var el = document.querySelector('[data-ga4="' + id +
 ACT.webSave = function(){ var o = {}; if (S.web && S.web.dataApi) o.map = webMap(); var k = val('sPsi'); if (k) o.psiKey = k; call('apiGa4Save', o).then(function(r){ if (r && r.ok){ S.web = r; S.webFind = null; repaintWeb(); toast('Website data saved. Alerts use it from the next check.'); } else toast((r && r.error) || 'Could not save.'); }); };
 /* ================================ ALERTS ================================ */
 var AL_SEV = ['critical', 'high', 'medium', 'low', 'info'];
-var AL_TOOL = { why: ['Open Why Did It Change', 'trend'], keywords: ['Build the negative list', 'key'], adcopy: ['Write a compliant ad', 'wand'] };
+var AL_TOOL = { why: ['Open Why Did It Change', 'trend'], keywords: ['Build the negative list', 'key'], adcopy: ['Write a compliant ad', 'wand'], status: ['See each one on the Status page', 'pulse'], changes: ['See the proof on the Changes page', 'history'] };
 function alState(){ if (!S.al) S.al = { win: 30, sev: 'all', cat: '', acct: '', q: '', open: {}, gopen: {}, glance: false, view: 'issue', stat: 'open', hidden: false, fixedOpen: false }; return S.al; }
 function alDis(x){ var d = (S.alDismissed || {})[x.key]; return !!(d && d.until > Date.now()); }
 function alSt(x){ return (S.alStatus || {})[x.key] || { state: 'open' }; }
@@ -2533,7 +2739,7 @@ function loadAlerts(force){
   if (force){ alRun(true); return; }
   call('apiAlertsCached', st.win).then(function(r){
     if (!r || !r.ok){ alRun(false); return; }
-    alTake(r); S.alStale = !r.alerts || !r.today || r.alerts.win !== st.win;
+    alTake(r); S.alStale = !r.alerts || r.alerts.win !== st.win;
     if (S.view === 'alerts') renderAlerts(); renderSide();
     if (S.alStale) alRun(false);
   }, function(){ alRun(false); });
@@ -2646,7 +2852,7 @@ function alBody(x, full){
   var team = S.alTeam || [];
   h += '<div class="bar al-act">' + (s.state === 'done' ? '<button class="btn sm" data-act="alReopen" data-arg="' + esc(k) + '">' + ic('retry') + 'Reopen</button>' : '<button class="btn sm dark" data-act="alDoneBtn" data-arg="' + esc(k) + '">' + ic('check') + 'Mark done</button>')
     + '<select class="in sm" data-on="alAssign" data-arg="' + esc(k) + '" aria-label="Assign to"><option value="">' + (s.assignee ? 'Unassign' : 'Assign to') + '</option>' + team.map(function(p){ return '<option value="' + esc(p.email) + '"' + (s.assignee === p.email ? ' selected' : '') + '>' + esc(p.email === S.alMe ? p.name + ' (me)' : p.name) + '</option>'; }).join('') + '</select>'
-    + '<a class="btn sm" href="' + esc(x.link) + '" target="_blank" rel="noopener">' + ic('ext') + 'Open in Google Ads</a><button class="btn sm" data-act="alAsk" data-arg="' + esc(k) + '">' + ic('spark') + 'Ask Claude</button>' + (x.tool && AL_TOOL[x.tool] ? '<button class="btn sm" data-act="alTool" data-arg="' + esc(k) + '">' + ic(AL_TOOL[x.tool][1]) + AL_TOOL[x.tool][0] + '</button>' : '') + (x.items && x.items.length ? '<button class="btn sm" data-act="alCsv" data-arg="' + esc(k) + '">' + ic('download') + 'Download the list</button>' : '') + '<button class="btn sm" data-act="monday" data-arg="' + payload + '">' + ic('monday') + 'Add to monday.com</button><button class="btn sm" data-act="alHide" data-arg="' + esc(k) + '">' + (dis ? 'Show again' : 'Hide for 7 days') + '</button></div></div>';
+    + '<a class="btn sm" href="' + esc(x.link) + '" target="_blank" rel="noopener">' + ic('ext') + 'Open in Google Ads</a><button class="btn sm" data-act="alAsk" data-arg="' + esc(k) + '">' + ic('spark') + 'Ask Claude</button>' + (x.tool && AL_TOOL[x.tool] ? '<button class="btn sm" data-act="alTool" data-arg="' + esc(k) + '">' + ic(AL_TOOL[x.tool][1]) + AL_TOOL[x.tool][0] + '</button>' : '') + (x.items && x.items.length ? '<button class="btn sm" data-act="alCsv" data-arg="' + esc(k) + '">' + ic('download') + 'Download the list</button>' : '') + '<button class="btn sm" data-act="monday" data-arg="' + payload + '">' + ic('monday') + 'Add to monday.com</button>' + (BOOT.admin ? '<button class="btn sm" data-act="alRemove" data-arg="' + esc(k) + '">' + ic('trash') + 'Remove</button>' : '') + '<button class="btn sm" data-act="alHide" data-arg="' + esc(k) + '">' + (dis ? 'Show again' : 'Hide for 7 days') + '</button></div></div>';
   return h;
 }
 /* one alert as its own card (by account view) or as a row inside an issue (by issue view) */
@@ -2699,12 +2905,499 @@ ACT.alHide = function(k){ var x = alItem(k), dis = alDis(x); call('apiDismiss', 
 ACT.alAsk = function(k){ var x = alItem(k); askClaude('Help me with this alert for ' + x.account + ': ' + x.title + '. ' + x.detail + ' Show me the specific items behind it and exactly what to change, step by step.', [x.account], 'last30'); };
 ACT.alTool = function(k){
   var x = alItem(k);
+  if (x.tool === 'status'){ var sst = stState(); sst.acct = x.accountId; sst.view = 'issue'; sst.tile = ''; go('status'); return; }
+  if (x.tool === 'changes'){ var cst = chState(); cst.acct = x.accountId; cst.verdict = 'hurt'; cst.period = '90'; go('changes'); return; }
   if (x.tool === 'why') ACT.openTool('why', null, null, { accounts: [x.account], metric: x.id === 'cpa_jump' ? 'cpa' : 'conversions', range: { period: 'last7', compare: 'previous' } });
   else if (x.tool === 'keywords') ACT.openTool('keywords', null, null, { account: x.account, campaignId: '', range: { period: S.alerts.win === 90 ? 'last90' : 'last30' } });
   else if (x.tool === 'adcopy') ACT.openTool('adcopy', null, null, { account: x.account, campaignId: '', adGroupId: '' });
   ensureMeta(x.tool);
 };
 ACT.alCsv = function(k){ var x = alItem(k); downloadCsv(('alert ' + x.account + ' ' + x.id).replace(/[^a-z0-9]+/gi, '-').toLowerCase() + '.csv', [x.cols].concat(x.items)); };
+
+/* ================================ STATUS ================================ */
+/* Google's own status for everything that is switched on, grouped by problem, each with what it means,
+   how to fix it and a button that opens the exact place in Google Ads. */
+var ST_SEV = ['critical', 'high', 'medium', 'low', 'info'];
+var ST_KINDS = ['Ads and policy', 'Budget', 'Bidding', 'Keywords', 'Assets', 'Setup', 'Reach'];
+var ST_LVLS = ['Account', 'Campaign', 'Ad group', 'Ad', 'Keyword', 'Asset group', 'Asset'];
+var ST_TYPE = { SEARCH: 'Search', PERFORMANCE_MAX: 'Performance Max', DISPLAY: 'Display', VIDEO: 'Video', DEMAND_GEN: 'Demand Gen', DISCOVERY: 'Demand Gen', LOCAL: 'Local', SMART: 'Smart', SHOPPING: 'Shopping', MULTI_CHANNEL: 'App', LOCAL_SERVICES: 'Local Services' };
+var ST_NOUN = { Account: ['account budget', 'account budgets'], Campaign: ['campaign', 'campaigns'], 'Ad group': ['ad group', 'ad groups'], Ad: ['ad', 'ads'], Keyword: ['keyword', 'keywords'], 'Asset group': ['asset group', 'asset groups'], Asset: ['asset', 'assets'] };
+var ST_POLICY = /^(a_disapproved|a_limited|a_area|a_appeal|g_all_disapproved|g_all_limited|k_disapproved|k_restricted|ag_disapproved|ag_limited)$/;
+/* the tiles at the top; each one is a quick filter */
+var ST_TILES = [
+  ['stop', 'Not running', 'Switched on, showing nothing', function(x){ return x.sev === 'critical'; }, false],
+  ['dis', 'Disapproved', 'Ads, keywords and assets', function(x){ return /disapproved/.test(x.c); }, true],
+  ['lim', 'Limited by policy', 'Approved, shown less', function(x){ return /^(a_limited|g_all_limited|as_limited|ag_limited|a_area)$/.test(x.c); }, true],
+  ['bud', 'Budget', 'Limited by budget or ending', function(x){ return /^(c_budget|c_budget_bad|b_used|b_ending|c_group)$/.test(x.c); }, false],
+  ['bid', 'Bid strategy', 'Limited, misconfigured or learning', function(x){ return /^c_bid_/.test(x.c); }, false],
+  ['rev', 'Under review', 'Waiting for Google', function(x){ return /_review$|^a_appeal$/.test(x.c); }, true]
+];
+function stState(){ if (!S.st) S.st = { view: 'issue', sev: 'all', kind: '', lvl: '', ctype: '', acct: '', q: '', tile: '', gopen: {}, more: {}, hidden: false, fixedOpen: false, acctBusy: '', healthy: false }; return S.st; }
+function stCat(c){ return (S.stCat || {})[c] || { t: pretty(c), sev: 'low', kind: 'Setup', lvl: 'Campaign', what: '', why: '', steps: [] }; }
+function stType(t){ return ST_TYPE[t] || (t ? pretty(t) : ''); }
+function stHidden(x){ var h = (S.stHide || {})[x.k]; return !!(h && h.until > Date.now()); }
+function stLive(){ var d = S.status; return d && d.items ? d.items.filter(function(x){ return !stHidden(x); }) : []; }
+function stBadge(){ return stLive().filter(function(x){ return x.sev === 'critical'; }).length; }
+function stDay(ms){ var d = new Date(ms); return MON[d.getMonth()] + ' ' + d.getDate(); }
+function stTake(r){ if (!r) return; if (r.status) S.status = r.status; if (r.catalog) S.stCat = r.catalog; if (r.hidden) S.stHide = r.hidden; }
+function loadStatus(force){
+  if (force){ stRun(true); return; }
+  call('apiStatusCached').then(function(r){
+    if (!r || !r.ok){ stRun(false); return; }
+    stTake(r); S.stStale = !!r.stale;
+    if (S.view === 'status') renderStatus(); renderSide();
+    if (!r.status && BOOT.ready.ads) stRun(false);
+  }, function(){ stRun(false); });
+}
+function stRun(force, acctId){
+  var st = stState(); if (S.stBusy || !BOOT.ready.ads) return;
+  S.stBusy = acctId ? 'acct' : 'all'; st.acctBusy = acctId || ''; S.stErr = '';
+  if (S.view === 'status') renderStatus();
+  call('apiStatus', !!force, acctId || '').then(function(r){
+    S.stBusy = ''; st.acctBusy = '';
+    if (!r || !r.ok) S.stErr = (r && r.error) || 'The check could not run. Press Check now to try again.';
+    else { stTake(r); S.stStale = false; if (acctId){ var a = S.accounts.filter(function(x){ return x.id === acctId; })[0]; toast('Checked ' + (a ? a.name : 'the account') + ' again.'); } }
+    if (S.view === 'status') renderStatus(); renderSide();
+  }, function(e){
+    S.stBusy = ''; st.acctBusy = '';
+    S.stErr = /time|exceeded/i.test(String(e && e.message || e)) ? 'The check ran past Google’s time limit. Press Check now to try again.' : 'The check stopped: ' + String(e && e.message || e) + '. Press Check now to try again.';
+    if (S.view === 'status') renderStatus(); renderSide();
+  });
+}
+function stTile(id){ return ST_TILES.filter(function(t){ return t[0] === id; })[0] || null; }
+function stMatch(x, st){
+  var c = stCat(x.c);
+  if (!st.hidden && stHidden(x)) return false;
+  if (st.sev !== 'all' && x.sev !== st.sev) return false;
+  if (st.kind && c.kind !== st.kind) return false;
+  if (st.lvl && x.lvl !== st.lvl) return false;
+  if (st.ctype && stType(x.ctype) !== st.ctype) return false;
+  if (st.acct && x.acctId !== st.acct) return false;
+  if (st.tile){ var t = stTile(st.tile); if (t && !t[3](x)) return false; }
+  if (st.q){ var hay = (c.t + ' ' + x.acct + ' ' + (x.camp || '') + ' ' + (x.ag || '') + ' ' + (x.name || '') + ' ' + (x.det || '') + ' ' + c.kind + ' ' + (x.sub || []).map(function(s){ return s[0] + ' ' + s[1]; }).join(' ')).toLowerCase(); if (hay.indexOf(st.q.toLowerCase()) < 0) return false; }
+  return true;
+}
+function stList(){ var st = stState(); return (S.status && S.status.items ? S.status.items : []).filter(function(x){ return stMatch(x, st); }); }
+function stFiltering(st){ return st.sev !== 'all' || st.kind || st.lvl || st.ctype || st.q || st.tile || st.acct; }
+function renderStatus(){
+  try { renderStatus1(); }
+  catch (e) { $('view').innerHTML = '<div class="wrap"><div class="ph"><div><h1>Status</h1></div></div><div class="notice"><p>The last check could not be shown. Press Check now to run it again.</p><div style="margin-top:12px"><button class="btn dark" data-act="stRefresh">' + ic('retry') + 'Check now</button></div></div></div>'; }
+}
+function renderStatus1(){
+  var el = $('view'), st = stState(), d = S.status;
+  if (d){ d.items = d.items || []; d.summary = d.summary || []; d.fixed = d.fixed || []; d.failed = d.failed || []; }
+  var h = '<div class="wrap stp"><div class="ph"><div><h1>Status</h1><p>' + (d ? 'Google’s own status for everything that is switched on, with what each problem means and how to fix it. Checked ' + esc(d.fullAtText || d.atText) + '.' + (d.partial ? ' ' + esc(d.partial) + '.' : '') : 'Google’s own status for every campaign, ad group, ad, keyword and asset that is switched on, with what each problem means, how to fix it and a link to the exact page in Google Ads.') + '</p></div>'
+    + '<div class="bar" style="margin:0">' + (d && d.items.length ? '<button class="btn" data-act="stCsvAll">' + ic('download') + 'Download all</button>' : '') + '<button class="btn dark" data-act="stRefresh"' + (S.stBusy || !BOOT.ready.ads ? ' disabled' : '') + '>' + (S.stBusy === 'all' ? '<span class="spin" style="border-top-color:var(--onText)"></span>Checking' : ic('retry') + 'Check now') + '</button></div></div>';
+  h += notReady('ads');
+  if (S.stBusy === 'all' && !d) h += '<div class="busy"><span class="spin"></span><span>Checking every account: campaigns, ad groups, ads, keywords, asset groups, assets and account budgets. This takes about a minute.</span></div>';
+  else if (S.stBusy === 'all') h += '<div class="notice slim"><p><span class="spin" style="display:inline-block;vertical-align:-2px;margin-right:8px"></span>Checking every account again. The last check stays on screen until then.</p></div>';
+  if (S.stErr) h += '<div class="notice slim"><p>' + esc(S.stErr) + '</p></div>';
+  if (!d){ el.innerHTML = h + (S.stBusy || !BOOT.ready.ads ? '' : '<div class="tempty"><span class="serif">No check yet</span>Press Check now to read every account’s status from Google.</div>') + '</div>'; return; }
+  var live = stLive(), base = live.filter(function(x){ return !st.acct || x.acctId === st.acct; });
+  h += '<div class="sttiles" role="group" aria-label="Quick filters">' + ST_TILES.map(function(t){
+    var n = base.filter(t[3]).reduce(function(s, x){ return s + (t[4] && x.sub ? x.sub.length : 1); }, 0);
+    return '<button class="stt' + (st.tile === t[0] ? ' on' : '') + (n ? '' : ' zero') + '" data-act="stTile" data-arg="' + t[0] + '" aria-pressed="' + (st.tile === t[0]) + '"><span class="caps">' + t[1] + '</span><span class="v num">' + n + '</span><span class="c">' + t[2] + '</span></button>';
+  }).join('') + '</div>';
+  var fixed = d.fixed.filter(function(f){ return !st.acct || f.acctId === st.acct; });
+  if (fixed.length) h += '<div class="wd fx stfx"><div class="wh"><span class="wt">' + ic('check') + ' ' + fixed.length + ' fixed since the last check</span><button class="btn sm" data-act="stFixed" aria-expanded="' + !!st.fixedOpen + '">' + (st.fixedOpen ? 'Hide' : 'Show') + '</button></div>' + (st.fixedOpen ? '<div class="tw"><table class="t"><thead><tr><th style="cursor:default">Account</th><th style="cursor:default">Was</th><th style="cursor:default">Item</th><th style="cursor:default">Gone on</th></tr></thead><tbody>' + fixed.map(function(f){ return '<tr><td class="tx">' + esc(f.acct) + '</td><td class="tx">' + esc(f.t) + '</td><td class="tx">' + esc(f.name || f.camp) + '</td><td class="tx">' + esc(stDay(f.at)) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '') + '</div>';
+  /* accounts: the ones with problems first, healthy ones folded into one chip */
+  var by = {}; live.forEach(function(x){ (by[x.acctId] = by[x.acctId] || []).push(x); });
+  var rank = function(id){ var xs = by[id] || []; return xs.length ? Math.min.apply(null, xs.map(function(x){ return ST_SEV.indexOf(x.sev); })) : 9; };
+  var acs = d.summary.slice().sort(function(p, q){ return rank(p.accountId) - rank(q.accountId) || (by[q.accountId] || []).length - (by[p.accountId] || []).length || p.account.localeCompare(q.account); });
+  var sick = acs.filter(function(a){ return (by[a.accountId] || []).length; }), well = acs.filter(function(a){ return !(by[a.accountId] || []).length; });
+  var chip = function(a){ var xs = by[a.accountId] || [], cr = xs.some(function(x){ return x.sev === 'critical'; }); return '<button class="sta' + (st.acct === a.accountId ? ' on' : '') + '" data-act="stAcct" data-arg="' + a.accountId + '" aria-pressed="' + (st.acct === a.accountId) + '"' + (a.notRunning ? ' title="' + esc(a.notRunning + (a.notRunning === 1 ? ' campaign not running' : ' campaigns not running')) + '"' : '') + '>' + (cr ? '<span class="dot" aria-label="Has critical issues"></span>' : (xs.length ? '' : ic('check'))) + '<span class="an">' + esc(a.account) + '</span><span class="n num">' + xs.length + '</span></button>'; };
+  if (d.items.length) h += '<div class="stacc" role="group" aria-label="Accounts"><button class="sta' + (!st.acct ? ' on' : '') + '" data-act="stAcct" data-arg="" aria-pressed="' + !st.acct + '"><span class="an">All accounts</span><span class="n num">' + live.length + '</span></button>' + sick.map(chip).join('')
+    + (well.length ? (st.healthy ? well.map(chip).join('') : '<button class="sta well" data-act="stHealthy">' + ic('check') + '<span class="an">' + well.length + (well.length === 1 ? ' account' : ' accounts') + ' all clear</span></button>') : '') + '</div>';
+  /* filters */
+  var cnt = {}; ST_SEV.forEach(function(v){ cnt[v] = 0; }); live.forEach(function(x){ cnt[x.sev]++; });
+  var kinds = ST_KINDS.filter(function(k){ return live.some(function(x){ return stCat(x.c).kind === k; }); }), lvls = ST_LVLS.filter(function(l){ return live.some(function(x){ return x.lvl === l; }); });
+  var types = []; live.forEach(function(x){ var t = stType(x.ctype); if (t && types.indexOf(t) < 0) types.push(t); }); types.sort();
+  if (d.items.length) h += '<div class="bar fl stbar"><div class="seg" role="group" aria-label="Group by"><button class="' + (st.view === 'issue' ? 'on' : '') + '" data-act="stView" data-arg="issue" aria-pressed="' + (st.view === 'issue') + '">By issue</button><button class="' + (st.view === 'account' ? 'on' : '') + '" data-act="stView" data-arg="account" aria-pressed="' + (st.view === 'account') + '">By account</button></div>'
+    + '<input class="in stq" type="search" placeholder="Search campaigns, ads, keywords" value="' + esc(st.q) + '" data-on="stQ" aria-label="Search">'
+    + '<select class="in stsel" data-on="stSev" aria-label="Severity"><option value="all">Every severity</option>' + ST_SEV.filter(function(v){ return cnt[v] || st.sev === v; }).map(function(v){ return '<option value="' + v + '"' + (st.sev === v ? ' selected' : '') + '>' + v.charAt(0).toUpperCase() + v.slice(1) + ' (' + cnt[v] + ')</option>'; }).join('') + '</select>'
+    + '<select class="in stsel" data-on="stKind" aria-label="Kind of issue"><option value="">Every kind</option>' + kinds.map(function(k){ return '<option' + (st.kind === k ? ' selected' : '') + '>' + esc(k) + '</option>'; }).join('') + '</select>'
+    + '<select class="in stsel" data-on="stLvl" aria-label="Level"><option value="">Every level</option>' + lvls.map(function(l){ return '<option' + (st.lvl === l ? ' selected' : '') + '>' + esc(l) + '</option>'; }).join('') + '</select>'
+    + (types.length > 1 ? '<select class="in stsel" data-on="stCtype" aria-label="Campaign type"><option value="">Every campaign type</option>' + types.map(function(t){ return '<option' + (st.ctype === t ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') + '</select>' : '')
+    + (stFiltering(st) ? '<button class="btn sm" data-act="stClear">' + ic('x') + 'Clear filters</button>' : '') + '</div>';
+  h += '<div id="stList">' + stListHtml() + '</div>';
+  var hid = d.items.filter(stHidden).length;
+  var foot = [];
+  if (hid) foot.push(hid + ' hidden for 30 days. <button class="lnk" data-act="stShowHidden">' + (st.hidden ? 'Hide them again' : 'Show them') + '</button>');
+  if (d.failed.length) foot.push(d.failed.length + (d.failed.length === 1 ? ' check' : ' checks') + ' could not run, for example ' + esc(d.failed.slice(0, 2).map(function(f){ return f.account + ' (' + f.check + ')'; }).join(', ')) + '.');
+  foot.push('Read only. Nothing here changes Google Ads. Each button opens the right page in Google Ads, where the fix happens.');
+  h += '<div class="stfoot">' + foot.map(function(f){ return '<p>' + f + '</p>'; }).join('') + '</div>';
+  el.innerHTML = h + '</div>';
+}
+function stListHtml(){
+  var d = S.status, st = stState(), list = stList();
+  if (!d) return '';
+  if (!list.length) return '<div class="card"><div class="empty">' + (stLive().length || (st.hidden && d.items.length) ? 'Nothing matches these filters. <button class="lnk" data-act="stClear">Clear filters</button>' : 'All clear. Google shows no problems on anything that is switched on.') + '</div></div>';
+  if (st.view === 'account'){
+    var by = {}, order = [];
+    list.forEach(function(x){ if (!by[x.acctId]){ by[x.acctId] = []; order.push(x.acctId); } by[x.acctId].push(x); });
+    order.sort(function(p, q){ var w = function(id){ return Math.min.apply(null, by[id].map(function(x){ return ST_SEV.indexOf(x.sev); })); }; return w(p) - w(q) || by[q].length - by[p].length; });
+    return order.map(function(id){
+      var xs = by[id], busy = st.acctBusy === id;
+      return '<section class="acsec"><div class="ach stach"><span class="serif">' + esc(xs[0].acct) + '</span><span class="caps">' + xs.length + (xs.length === 1 ? ' issue' : ' issues') + '</span><span class="sp"></span><button class="btn sm" data-act="stAcctRun" data-arg="' + id + '"' + (S.stBusy ? ' disabled' : '') + '>' + (busy ? '<span class="spin"></span>Checking' : ic('retry') + 'Check again') + '</button><a class="btn sm" href="https://ads.google.com/aw/overview?__e=' + id + '" target="_blank" rel="noopener">' + ic('ext') + 'Open account</a></div>' + stGroupsHtml(xs, id + ':') + '</section>';
+    }).join('');
+  }
+  return stGroupsHtml(list, '');
+}
+function stGroupsHtml(list, pfx){
+  var groups = {}, order = [];
+  list.forEach(function(x){ if (!groups[x.c]){ groups[x.c] = []; order.push(x.c); } groups[x.c].push(x); });
+  var sv = function(c){ return Math.min.apply(null, groups[c].map(function(x){ return ST_SEV.indexOf(x.sev); })); };
+  order.sort(function(p, q){ return sv(p) - sv(q) || groups[q].length - groups[p].length; });
+  var split = order.length > 3 && sv(order[0]) < 3 ? order.filter(function(c){ return sv(c) >= 3; })[0] : null;
+  return order.map(function(c){ return (c === split ? '<div class="stdiv caps">Lower priority</div>' : '') + stGroupHtml(c, groups[c], pfx); }).join('');
+}
+function stGroupHtml(code, xs, pfx){
+  var st = stState(), cat = stCat(code), gk = pfx + code, open = !!st.gopen[gk];
+  var sev = ST_SEV[Math.min.apply(null, xs.map(function(x){ return ST_SEV.indexOf(x.sev); }))];
+  var accts = {}; xs.forEach(function(x){ accts[x.acctId] = 1; });
+  var na = Object.keys(accts).length, noun = ST_NOUN[cat.lvl] || ['item', 'items'], nw = xs.filter(function(x){ return x.isNew; }).length;
+  var sub = (pfx ? (cat.lvl === 'Account' ? 'Account budget' : cat.lvl + ' level') : (xs.length === 1 ? noun[0] : noun[1]).replace(/^./, function(c){ return c.toUpperCase(); }) + ' in ' + na + (na === 1 ? ' account' : ' accounts')) + ' · ' + cat.kind + (nw ? ' · ' + nw + ' new' : '');
+  return '<div class="fd grp stg' + (open ? ' open' : '') + '"><button class="row" data-act="stGroup" data-arg="' + esc(gk) + '" aria-expanded="' + open + '"><span class="tag ' + sev + '">' + sev + '</span><span style="min-width:0"><span class="tt" style="display:block">' + esc(cat.t) + '</span><span class="sub">' + esc(sub) + '</span></span><span class="imp num">' + xs.length + '</span>' + ic('chev').replace('class="i"', 'class="i chev"') + '</button>' + (open ? stBodyHtml(code, xs, gk) : '') + '</div>';
+}
+function stBodyHtml(code, xs, gk){
+  var st = stState(), cat = stCat(code), lim = st.more[gk] ? Math.min(xs.length, 300) : 8, accts = [];
+  xs.forEach(function(x){ if (accts.indexOf(x.acct) < 0) accts.push(x.acct); });
+  var payload = esc(JSON.stringify({ title: cat.t + ' (' + xs.length + ')', why: cat.what + ' ' + xs.slice(0, 15).map(function(x){ return (accts.length > 1 ? x.acct + ': ' : '') + (x.camp && x.camp !== x.name ? x.camp + ', ' : '') + x.name + (x.det ? ' (' + x.det + ')' : ''); }).join('; '), fix: cat.steps.join(' '), account: accts.length === 1 ? accts[0] : '', link: xs[0].link }));
+  var h = '<div class="body"><div class="stexp"><div><div class="lab">What it means</div><p>' + esc(cat.what) + '</p><div class="lab">Why it happens</div><p>' + esc(cat.why) + '</p></div><div><div class="lab">How to fix</div><ol class="todo">' + cat.steps.map(function(t){ return '<li>' + esc(t) + '</li>'; }).join('') + '</ol></div></div>';
+  h += '<div class="bar stga"><button class="btn sm" data-act="stAsk" data-arg="' + esc(gk) + '">' + ic('spark') + 'Ask Claude</button><button class="btn sm" data-act="stCsv" data-arg="' + esc(gk) + '">' + ic('download') + 'Download the list</button><button class="btn sm" data-act="monday" data-arg="' + payload + '">' + ic('monday') + 'Add to monday.com</button>' + (BOOT.admin ? '<button class="btn sm" data-act="stRemoveAll" data-arg="' + esc(gk) + '">' + ic('trash') + (xs.length === 1 ? 'Remove' : 'Remove all ' + xs.length) + '</button>' : '') + '</div>';
+  h += '<div class="lab sthd">' + (xs.length === 1 ? 'Where' : 'Where, ' + xs.length + ' in all') + '</div><div class="stitems">' + xs.slice(0, lim).map(stItemHtml).join('') + '</div>';
+  if (xs.length > lim) h += st.more[gk] ? '<p class="stcap">Showing the first ' + lim + ' of ' + xs.length + '. Download the list for all of them.</p>' : '<button class="btn sm stmore" data-act="stMore" data-arg="' + esc(gk) + '">Show all ' + xs.length + '</button>';
+  return h + '</div>';
+}
+function stItemHtml(x){
+  var path = [x.acct], chips = [], days = x.first ? Math.floor((Date.now() - x.first) / 864e5) : 0;
+  if (x.camp && x.camp !== x.name) path.push(x.camp);
+  if (x.ag && x.ag !== x.name) path.push(x.ag);
+  if (x.isNew) chips.push('<span class="ch nw">New</span>');
+  else if (days >= 1) chips.push('<span class="ch">Since ' + esc(stDay(x.first)) + '</span>');
+  if (x.cs === 'NOT_ELIGIBLE' && x.lvl !== 'Campaign') chips.push('<span class="ch block">Campaign not running</span>');
+  if (x.ctype) chips.push('<span class="ch info">' + esc(stType(x.ctype)) + '</span>');
+  if (x.spend7 > 0 && x.lvl !== 'Account') chips.push('<span class="ch info">Campaign spent ' + esc(money(x.spend7)) + ' in 7 days</span>');
+  var h = '<div class="sti' + (stHidden(x) ? ' dim' : '') + '"><div class="stm"><div class="stn">' + esc(x.name || x.camp || x.acct) + '</div><div class="stpath">' + esc(path.join(' › ')) + '</div>'
+    + (x.det ? '<div class="stdet">' + esc(x.det) + '</div>' : '') + (x.tip ? '<div class="sttip"><span>Fix</span>' + esc(x.tip) + '</div>' : '');
+  if (x.sub && x.sub.length) h += '<ul class="stsub">' + x.sub.map(function(s){ return '<li><span class="a">' + esc(s[0]) + '</span>' + (s[1] ? '<span class="m">' + esc(s[1]) + '</span>' : '') + '</li>'; }).join('') + '</ul>';
+  h += (chips.length ? '<div class="chips">' + chips.join('') + '</div>' : '') + '</div><div class="sta2"><a class="btn sm dark" href="' + esc(x.link) + '" target="_blank" rel="noopener">' + ic('ext') + esc(x.ll || 'Open in Google Ads') + '</a>'
+    + (ST_POLICY.test(x.c) ? '<a class="lnk" href="https://ads.google.com/aw/policymanager/issues?__e=' + esc(x.acctId) + '" target="_blank" rel="noopener">Policy manager</a>' : '')
+    + (x.url && /^https?:\/\//i.test(x.url) ? '<a class="lnk" href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer">Open the landing page</a>' : '')
+    + '<button class="lnk" data-act="stHide" data-arg="' + esc(x.k) + '">' + (stHidden(x) ? 'Show again' : 'Hide for 30 days') + '</button>' + (BOOT.admin ? '<button class="lnk" data-act="stRemove" data-arg="' + esc(x.k) + '">Remove</button>' : '') + '</div></div>';
+  return h;
+}
+/* ================================ CHANGES ================================ */
+/* Every change in Google Ads, what it changed, and what it did to results, measured against a comparison group */
+var CH_CATS = ['Budget', 'Bidding', 'Bids', 'Keywords', 'Negatives', 'Ads', 'Assets', 'Targeting', 'Status', 'Structure', 'Settings', 'Other'];
+var CH_V = { helped: 'Helped', hurt: 'Hurt', mixed: 'Mixed', flat: 'No clear effect', early: 'Too early', thin: 'Too little data' };
+var CH_CONF = { strong: 'Strong evidence', likely: 'Most likely', possible: 'Early signs', enough: 'Plenty of data', thin: 'Little data' };
+var CH_SHOW = [['pause', 'Pausing and turning on', 'Changes that only paused or turned something on'], ['paused', 'Campaigns paused now', 'Changes in campaigns that are paused or removed today'], ['auto', 'Google auto-applied', 'Recommendations Google applied on its own'], ['minor', 'Names and tracking', 'Renames and tracking edits that do not change results'], ['unclear', 'Unclear and too early', 'Changes with no clear effect yet']];
+function chState(){
+  if (!S.chs){
+    S.chs = { acct: '', cat: '', verdict: '', q: '', period: '30', from: '', to: '', open: {}, rows: {}, more: false, winsAll: false, show: { pause: true, paused: true, auto: true, minor: true, unclear: true } };
+    try { var sv = JSON.parse(localStorage.getItem('sail.changes.view') || 'null'); if (sv){ if (sv.show) CH_SHOW.forEach(function(x){ if (typeof sv.show[x[0]] === 'boolean') S.chs.show[x[0]] = sv.show[x[0]]; }); if (/^(7|30|90|all)$/.test(sv.period || '')) S.chs.period = sv.period; } } catch (e) {}
+  }
+  return S.chs;
+}
+function chSave(){ try { var st = chState(); localStorage.setItem('sail.changes.view', JSON.stringify({ show: st.show, period: st.period === 'custom' ? '30' : st.period })); } catch (e) {} }
+function chMinor(s){ return (s.diff || []).length > 0 && s.diff.every(function(d){ return /^(Only the name changed|Tracking on the links)/.test(d.m || ''); }); }
+function chKind(s){ var v = chV(s); return { pause: !!s.stOnly, paused: s.campStatus === 'PAUSED' || s.campStatus === 'REMOVED', auto: !!s.auto, minor: chMinor(s), unclear: v === 'flat' || v === 'early' || v === 'thin' }; }
+function chShown(s, st){ var k = chKind(s); return CH_SHOW.every(function(x){ return st.show[x[0]] || !k[x[0]]; }); }
+function chInRange(s, st){ var since = chSince(st); if (since && s.day < since) return false; if (st.period === 'custom' && st.to && s.day > st.to) return false; return true; }
+function chV(s){ var r = s.res || {}; if (r.state === 'measured') return r.verdict; if (r.state === 'thin') return 'thin'; return 'early'; }
+function chSets(){ return S.changes && S.changes.sets ? S.changes.sets : []; }
+function chHurt(){ var lim = addD(todayIso(), -45); return chSets().filter(function(s){ var r = s.res || {}; return chV(s) === 'hurt' && (r.conf === 'strong' || r.conf === 'likely' || (r.conf === 'possible' && r.lift <= -30)) && s.day >= lim; }); }
+function chTake(r){ if (!r) return; if (r.changes) S.changes = r.changes; if (r.expect) S.chExpect = r.expect; }
+function loadChanges(){
+  call('apiChangesCached').then(function(r){
+    if (!r || !r.ok){ chRun(false); return; }
+    chTake(r); S.chStale = !!r.stale;
+    if (S.view === 'changes') renderChanges(); renderSide();
+    if (!r.changes && BOOT.ready.ads) chRun(false);
+  }, function(){ chRun(false); });
+}
+function chRun(force){
+  if (S.chBusy || !BOOT.ready.ads) return;
+  S.chBusy = true; S.chErr = ''; if (S.view === 'changes') renderChanges();
+  call('apiChanges', !!force).then(function(r){
+    S.chBusy = false;
+    if (!r || !r.ok) S.chErr = (r && r.error) || 'The changes could not be read. Press Check now to try again.';
+    else { chTake(r); S.chStale = false; }
+    if (S.view === 'changes') renderChanges(); renderSide();
+  }, function(e){
+    S.chBusy = false;
+    S.chErr = /time|exceeded/i.test(String(e && e.message || e)) ? 'The check ran past Google’s time limit. Press Check now to finish it.' : 'The check stopped: ' + String(e && e.message || e) + '.';
+    if (S.view === 'changes') renderChanges(); renderSide();
+  });
+}
+function chSince(st){ return st.period === 'all' ? '' : (st.period === 'custom' ? (st.from || '') : addD(todayIso(), -Number(st.period || 30))); }
+function chRangeText(st){ if (st.period === 'all') return 'All saved history'; if (st.period === 'custom') return (st.from ? dText(st.from) : 'Start') + ' to ' + (st.to ? dText(st.to, true) : 'today'); return 'Last ' + st.period + ' days'; }
+function chTime(t){ if (!t) return ''; var h = Number(t.slice(0, 2)), m = t.slice(3, 5); return (h % 12 === 0 ? 12 : h % 12) + ':' + m + (h < 12 ? ' AM' : ' PM'); }
+function chMatch(s, st, skipV){
+  if (!chInRange(s, st) || !chShown(s, st)) return false;
+  if (st.acct && s.acctId !== st.acct) return false;
+  if (st.cat && s.cat !== st.cat) return false;
+  if (!skipV && st.verdict && chV(s) !== st.verdict) return false;
+  if (st.q){ var hay = (s.title + ' ' + s.acct + ' ' + (s.camp || '') + ' ' + (s.ag || '') + ' ' + s.cat + ' ' + (s.texts || []).join(' ') + ' ' + (s.diff || []).map(function(d){ return d.f + ' ' + d.a + ' ' + d.b; }).join(' ')).toLowerCase(); if (hay.indexOf(st.q.toLowerCase()) < 0) return false; }
+  return true;
+}
+function chList(skipV){ var st = chState(); return chSets().filter(function(s){ return chMatch(s, st, skipV); }); }
+function chBadge(s){
+  var v = chV(s), r = s.res || {};
+  if (v === 'early') return '<span class="chb wait">Too early</span>';
+  if (v === 'thin') return '<span class="chb wait">Too little data</span>';
+  var arrow = r.lift > 0 ? '▲ ' : (r.lift < 0 ? '▼ ' : ''), unit = r.how === 'saved' || r.how === 'wasted' ? ' spend' : (r.basis === 'conv' ? ' conv.' : ' clicks');
+  return '<span class="chb ' + v + '">' + (v === 'flat' ? '' : '<span class="num">' + arrow + esc(chPct(Math.abs(r.lift))) + '<small>' + esc(unit) + '</small></span>') + '<span class="vw">' + esc(CH_V[v]) + (r.conf === 'possible' ? ', early signs' : '') + '</span></span>';
+}
+function chPct(p){ return p === null || p === undefined ? 'n/a' : (Math.abs(p) >= 10 ? Math.round(p) : p.toFixed(1)) + '%'; }
+function chSigned(p){ return p === null || p === undefined ? 'n/a' : (p > 0 ? '+' : (p < 0 ? '-' : '')) + chPct(Math.abs(p)); }
+function renderChanges(){
+  try { renderChanges1(); }
+  catch (e) { $('view').innerHTML = '<div class="wrap"><div class="ph"><div><h1>Changes</h1></div></div><div class="notice"><p>The saved changes could not be shown. Press Check now to read them again.</p><div style="margin-top:12px"><button class="btn dark" data-act="chRefresh">' + ic('retry') + 'Check now</button></div></div></div>'; }
+}
+function renderChanges1(){
+  var el = $('view'), st = chState(), d = S.changes;
+  var h = '<div class="wrap chp"><div class="ph"><div><h1>Changes</h1><p>Every change made in Google Ads, what it changed and what it did to results. Each change is measured against campaigns or accounts that did not change over the same weeks, so a busy season does not get the credit.' + '</p>' + (d && d.atText ? '<p class="chat">Showing the check from ' + esc(d.atText) + '. Press Check now for the latest.</p>' : '') + '</div>'
+    + '<div class="chtop"><div class="chrange" role="group" aria-label="Date range"><label class="chrl"><span>Date range</span><select class="in" data-on="chPeriodSel" aria-label="Date range">' + [['7', 'Last 7 days'], ['30', 'Last 30 days'], ['90', 'Last 90 days'], ['all', 'All saved history'], ['custom', 'Pick dates']].map(function(p){ return '<option value="' + p[0] + '"' + (st.period === p[0] ? ' selected' : '') + '>' + p[1] + '</option>'; }).join('') + '</select></label>'
+    + (st.period === 'custom' ? '<label class="chdt"><span>From</span><input class="in" type="date" data-on="chFrom" value="' + esc(st.from || '') + '" max="' + todayIso() + '"></label><label class="chdt"><span>To</span><input class="in" type="date" data-on="chTo" value="' + esc(st.to || '') + '" max="' + todayIso() + '"></label>' : '') + '</div>'
+    + '<div class="bar" style="margin:0">' + (d && d.sets.length ? '<button class="btn" data-act="chCsv">' + ic('download') + 'Download</button>' : '') + '<button class="btn dark" data-act="chRefresh"' + (S.chBusy || !BOOT.ready.ads ? ' disabled' : '') + '>' + (S.chBusy ? '<span class="spin" style="border-top-color:var(--onText)"></span>Checking' : ic('retry') + 'Check now') + '</button></div></div></div>';
+  h += notReady('ads');
+  if (S.chBusy && !d) h += '<div class="busy"><span class="spin"></span><span>Reading 30 days of changes in every account and measuring each one. This takes about a minute.</span></div>';
+  else if (S.chBusy) h += '<div class="notice slim"><p><span class="spin" style="display:inline-block;vertical-align:-2px;margin-right:8px"></span>Reading new changes and updating the results. The last check stays on screen until then.</p></div>';
+  if (S.chErr) h += '<div class="notice slim"><p>' + esc(S.chErr) + '</p></div>';
+  if (!d){ el.innerHTML = h + (S.chBusy || !BOOT.ready.ads ? '' : '<div class="tempty"><span class="serif">No changes read yet</span>Press Check now to read the last 30 days.</div>') + '</div>'; return; }
+  var base = chList(true), cnt = { helped: 0, hurt: 0, mixed: 0, flat: 0, early: 0, thin: 0 };
+  base.forEach(function(s){ cnt[chV(s)]++; });
+  var tiles = [['', 'Changes', base.length, chRangeText(st)], ['helped', 'Helped', cnt.helped, 'Better than the comparison'], ['hurt', 'Hurt', cnt.hurt, 'Worse than the comparison'], ['mixed', 'Mixed', cnt.mixed, 'More leads at a higher cost, or the reverse'], ['flat', 'No clear effect', cnt.flat, 'Within normal swings'], ['early', 'Too early', cnt.early + cnt.thin, 'Under 7 days of results, or little traffic']];
+  h += '<div class="sttiles chtiles" role="group" aria-label="Filter by result">' + tiles.map(function(t){ var on = st.verdict === t[0] || (t[0] === 'early' && st.verdict === 'thin'); return '<button class="stt' + (on ? ' on' : '') + (t[2] ? '' : ' zero') + '" data-act="chVerdict" data-arg="' + t[0] + '" aria-pressed="' + on + '"><span class="caps">' + t[1] + '</span><span class="v num">' + t[2] + '</span><span class="c">' + t[3] + '</span></button>'; }).join('') + '</div>';
+  var all = chSets().filter(function(s){ return chInRange(s, st) && (!st.acct || s.acctId === st.acct); });
+  h += '<div class="chshow" role="group" aria-label="What to show"><span class="chsl">Show</span>' + CH_SHOW.map(function(x){ var n = all.filter(function(s){ return chKind(s)[x[0]]; }).length, on = st.show[x[0]]; return '<button class="chtg' + (on ? ' on' : '') + '" data-act="chShow" data-arg="' + x[0] + '" aria-pressed="' + on + '" title="' + esc(x[2]) + '"><span class="sw" aria-hidden="true"></span>' + esc(x[1]) + ' <span class="num">' + n + '</span></button>'; }).join('') + '</div>';
+  var hidden = all.length - all.filter(function(s){ return chShown(s, st); }).length;
+  if (hidden) h += '<p class="chhid">' + hidden + (hidden === 1 ? ' change is' : ' changes are') + ' hidden by these switches. <button class="lnk" data-act="chShowAll">Show everything</button></p>';
+  var hist = d.first ? Math.floor((Date.now() - d.first) / 864e5) : 0;
+  if (hist < 30) h += '<div class="notice slim"><p>Google keeps the details of each change for 30 days. This page saves them at every check, so from now on the history keeps growing past 30 days, with every win and loss kept.</p></div>';
+  /* changes that may have hurt */
+  var hurt = chHurt().filter(function(s){ return (!st.acct || s.acctId === st.acct) && chInRange(s, st) && chShown(s, st); });
+  if (hurt.length && !st.verdict && !st.q) h += '<section class="chsec"><div class="chsh"><h2 class="serif">Needs a look</h2><span class="caps">' + hurt.length + (hurt.length === 1 ? ' change may have hurt results' : ' changes may have hurt results') + '</span></div>' + hurt.map(function(s){ return chRow(s, 'h'); }).join('') + '</section>';
+  /* what worked, with proof */
+  var rk = { strong: 0, likely: 1, possible: 2 };
+  var wins = chSets().filter(function(s){ return chV(s) === 'helped' && s.res && rk[s.res.conf] !== undefined && (!st.acct || s.acctId === st.acct) && chInRange(s, st) && chShown(s, st); }).sort(function(p, q){ return rk[p.res.conf] - rk[q.res.conf] || Math.abs(q.res.lift || 0) - Math.abs(p.res.lift || 0); });
+  if (wins.length && !st.verdict && !st.q){
+    var wl = st.winsAll ? wins : wins.slice(0, 4), proven = wins.filter(function(s){ return s.res.conf !== 'possible'; }).length;
+    h += '<section class="chsec"><div class="chsh"><h2 class="serif">What worked</h2><span class="caps">' + (proven ? proven + ' proven against the comparison' : '') + (proven && wins.length > proven ? ', ' : '') + (wins.length > proven ? (wins.length - proven) + ' with early signs' : '') + '</span></div>' + wl.map(function(s){ return chRow(s, 'w'); }).join('') + (wins.length > wl.length ? '<button class="btn sm" data-act="chWins">Show all ' + wins.length + '</button>' : '') + '</section>';
+  }
+  /* the full list */
+  var accts = (d.accounts || []).slice().sort(function(p, q){ return p.name.localeCompare(q.name); });
+  var cats = CH_CATS.filter(function(c){ return chSets().some(function(s){ return s.cat === c; }); });
+  var any = st.acct || st.cat || st.verdict || st.q;
+  h += '<section class="chsec"><div class="chsh"><h2 class="serif">Every change</h2></div><div class="bar fl stbar">'
+    + '<input class="in stq" type="search" placeholder="Search changes, campaigns, keywords" value="' + esc(st.q) + '" data-on="chQ" aria-label="Search changes">'
+    + '<select class="in stsel" data-on="chAcct" aria-label="Account"><option value="">All accounts</option>' + accts.map(function(a){ return '<option value="' + a.id + '"' + (st.acct === a.id ? ' selected' : '') + '>' + esc(a.name) + '</option>'; }).join('') + '</select>'
+    + '<select class="in stsel" data-on="chCat" aria-label="Kind of change"><option value="">Every kind</option>' + cats.map(function(c){ return '<option' + (st.cat === c ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select>'
+    + '<select class="in stsel" data-on="chVerdictSel" aria-label="Result"><option value="">Every result</option>' + Object.keys(CH_V).map(function(v){ return '<option value="' + v + '"' + (st.verdict === v ? ' selected' : '') + '>' + esc(CH_V[v]) + '</option>'; }).join('') + '</select>'
+    + (any ? '<button class="btn sm" data-act="chClear">' + ic('x') + 'Clear filters</button>' : '') + '</div><div id="chList">' + chListHtml() + '</div></section>';
+  var foot = ['Who made a change is never shown. Changes made through the Google Ads website, Editor, scripts and the API all appear; Google says a few rare kinds may be missing from what the API reports.', 'How a change is measured: the same number of whole days before and after (14, or 7 for an early read), on the ad group, campaign or account it touched, against the rest of the account (or the other accounts) over the same days. A new bid strategy gets 7 days to learn first. Read only: nothing here changes Google Ads.'];
+  if (d.failed && d.failed.length) foot.unshift(d.failed.length + (d.failed.length === 1 ? ' account' : ' accounts') + ' could not be read, for example ' + esc(d.failed.slice(0, 2).map(function(f){ return f.account; }).join(', ')) + '.');
+  h += '<div class="stfoot">' + foot.map(function(f){ return '<p>' + f + '</p>'; }).join('') + '</div>';
+  el.innerHTML = h + '</div>';
+}
+function chListHtml(){
+  var st = chState(), list = chList(false);
+  if (!list.length) return '<div class="card"><div class="empty">' + (chSets().length ? 'No changes match these filters. <button class="lnk" data-act="chClear">Clear filters</button>' : 'No changes in the last 30 days.') + '</div></div>';
+  var lim = st.more ? list.length : 60, h = '', last = '';
+  list.slice(0, lim).forEach(function(s){ if (s.day !== last){ last = s.day; h += '<div class="chday caps">' + esc(dText(s.day, true)) + '</div>'; } h += chRow(s, 'l'); });
+  if (list.length > lim) h += '<button class="btn sm stmore" data-act="chMore">Show all ' + list.length + ' changes</button>';
+  return h;
+}
+function chRow(s, where){
+  var st = chState(), k = where + ':' + s.id, open = !!st.open[k], path = [s.acct];
+  if (s.camp) path.push(s.camp);
+  if (s.ag) path.push(s.ag);
+  var chips = (s.auto ? '<span class="ch warn">Google auto-applied</span>' : '') + (s.rec && !s.auto ? '<span class="ch">Applied recommendation</span>' : '') + (s.count > 1 ? '<span class="ch info">' + s.count + ' edits</span>' : '') + (s.fh ? '<span class="ch warn">Fair Housing check</span>' : '');
+  return '<div class="fd chr' + (where === 'h' ? ' hurt' : '') + (open ? ' open' : '') + '"><button class="row" data-act="chToggle" data-arg="' + esc(k) + '" aria-expanded="' + open + '"><span class="tag chk">' + esc(s.cat) + '</span><span style="min-width:0"><span class="tt" style="display:block">' + esc(s.title) + '</span><span class="sub">' + esc(path.join(' › ')) + ' · ' + esc(dText(s.day, true) + (s.time ? ', ' + chTime(s.time) : '')) + '</span>' + (chips ? '<span class="chips" style="margin-top:4px">' + chips + '</span>' : '') + '</span>' + chBadge(s) + ic('chev').replace('class="i"', 'class="i chev"') + '</button>' + (open ? chBody(s) : '') + '</div>';
+}
+function chFmt(v, k){ if (v === null || v === undefined) return 'n/a'; if (k === 'money') return money(v); if (k === 'share') return (v * 100).toFixed(1) + '%'; return v >= 10 ? Math.round(v).toLocaleString('en-US') : v.toFixed(1); }
+function chBody(s){
+  var r = s.res || {}, h = '<div class="body">';
+  if (s.kinds && s.kinds.length && s.count > 1) h += '<div class="lab">What changed</div><div class="chips chkinds">' + s.kinds.map(function(k){ return '<span class="ch">' + esc(k[0]) + ' <b class="num">' + k[1] + '</b></span>'; }).join('') + '</div>';
+  if (s.diff && s.diff.length){
+    var st0 = chState(), allRows = !!st0.rows[s.id], dl = allRows ? s.diff : s.diff.slice(0, 12), none = '<span style="color:var(--mute)">None</span>';
+    h += (s.kinds && s.kinds.length && s.count > 1 ? '' : '<div class="lab">What changed</div>') + '<div class="wd chdiff"><div class="tw"><table class="t"><thead><tr><th style="cursor:default">Setting</th><th style="cursor:default">Before</th><th style="cursor:default">After</th><th style="cursor:default">What it means</th></tr></thead><tbody>'
+      + dl.map(function(x){ return '<tr><td class="tx">' + esc(x.f) + '</td><td class="tx">' + (x.a ? esc(x.a) : none) + '</td><td class="tx">' + (x.b ? esc(x.b) : none) + '</td><td class="tx chm">' + esc(x.m || '') + '</td></tr>'; }).join('') + '</tbody></table></div>'
+      + (s.diff.length > dl.length ? '<div class="wf"><button class="lnk" data-act="chRows" data-arg="' + esc(s.id) + '">Show all ' + s.diff.length + ' rows</button></div>' : '') + (s.more ? '<div class="wf"><span>And ' + s.more + ' more not listed</span></div>' : '') + '</div>';
+  }
+  else if (s.texts && s.texts.length) h += '<div class="lab">What changed</div><ul class="chtx">' + s.texts.slice(0, 12).map(function(t){ return '<li>' + esc(t) + '</li>'; }).join('') + (s.texts.length > 12 ? '<li>And ' + (s.texts.length - 12) + ' more</li>' : '') + '</ul>';
+  if (r.state === 'measured'){
+    var v = r.verdict;
+    h += '<div class="chv ' + v + '"><div class="cvh"><span class="serif">' + esc((CH_CONF[r.conf] && v !== 'flat' ? CH_CONF[r.conf] + ': ' : '') + ({ more: 'it brought more ' + (r.basis === 'conv' ? 'leads' : 'clicks'), fewer: 'it cost ' + (r.basis === 'conv' ? 'leads' : 'clicks'), saved: 'it saved money, leads held', wasted: 'more spend, no more ' + (r.basis === 'conv' ? 'leads' : 'clicks'), more_dearer: 'more leads, each costing more', fewer_cheaper: 'fewer leads, each costing less' }[r.how] || (r.conf === 'thin' ? 'not clear yet' : 'no clear effect'))) + '</span>' + (r.final ? '' : '<span class="ch">Early read</span>') + '</div><p class="chwin">Measured on the ' + esc(r.scope.toLowerCase()) + ': ' + esc(dText(r.win.bFrom) + ' to ' + dText(r.win.bTo, true)) + ' (before) against ' + esc(dText(r.win.aFrom) + ' to ' + dText(r.win.aTo, true)) + ' (after)' + (r.ctrl ? ', compared with ' + esc(r.ctrl) : '') + '.</p><p>' + esc(r.text) + '</p><p>' + esc(r.verdictText || '') + '</p>' + (r.next ? '<p class="nx"><span>Next</span>' + esc(r.next) + '</p>' : '') + '</div>';
+    h += chChart(s);
+    h += '<div class="wd"><div class="tw"><table class="t"><thead><tr><th style="cursor:default">' + esc(r.scope) + ', a day</th><th class="r" style="cursor:default">Before</th><th class="r" style="cursor:default">After</th><th class="r" style="cursor:default">Change</th>' + (r.ctrl ? '<th class="r" style="cursor:default">Comparison</th><th class="r" style="cursor:default">Net effect</th>' : '') + '</tr></thead><tbody>'
+      + r.rows.map(function(x){ return '<tr><td class="tx">' + esc(x.m) + '</td><td class="r">' + esc(chFmt(x.a, x.k)) + '</td><td class="r">' + esc(chFmt(x.b, x.k)) + '</td><td class="r">' + esc(chSigned(x.ch)) + '</td>' + (r.ctrl ? '<td class="r">' + esc(chSigned(x.cc)) + '</td><td class="r"><b class="net">' + esc(chSigned(x.net)) + '</b></td>' : '') + '</tr>'; }).join('')
+      + '</tbody></table></div><div class="wf"><span>' + esc(dText(r.win.bFrom) + ' to ' + dText(r.win.bTo) + ' against ' + dText(r.win.aFrom) + ' to ' + dText(r.win.aTo, true) + (r.ctrl ? '. Comparison: ' + r.ctrl + ', same days.' : '.')) + '</span></div></div>';
+    if (r.notes && r.notes.length) h += '<div class="lab">Read with care</div><ul class="chtx">' + r.notes.map(function(n){ return '<li>' + esc(n) + '</li>'; }).join('') + '</ul>';
+    if (r.overlap && r.overlap.length) h += '<div class="lab">Other changes in the same days</div><ul class="chtx">' + r.overlap.map(function(o){ return '<li>' + esc(dText(o.day) + ': ' + o.title + (o.camp ? ' (' + o.camp + ')' : '')) + '</li>'; }).join('') + '</ul>';
+  } else if (r.state === 'thin') h += '<div class="notice slim"><p>Too little traffic to judge: ' + esc(fmt(r.clicks, 'int')) + ' clicks in the ' + r.n + ' days on each side.</p></div>';
+  else if (r.state === 'error') h += '<div class="notice slim"><p>This change could not be measured: ' + esc(r.error) + '</p></div>';
+  else h += '<div class="notice slim"><p>Too early to judge. ' + (r.daysAfter ? r.daysAfter + (r.daysAfter === 1 ? ' day' : ' days') + ' of results so far' : 'No full day of results yet') + (r.lag ? ', after ' + r.lag + ' days for the bid strategy to learn' : '') + '. The first read comes ' + (r.readyOn ? 'on ' + esc(dText(r.readyOn)) : 'after 7 days') + '.</p></div>';
+  var ex = (S.chExpect || {})[s.cat];
+  if (ex) h += '<div class="lab">What to expect from this kind of change</div><p>' + esc(ex) + '</p>';
+  if (s.read) h += chReadHtml(s.read);
+  else if (S.chReading === s.id) h += '<div class="busy" style="margin:8px 0 12px"><span class="spin"></span>Claude is reading the numbers</div>';
+  var link = s.campId ? 'https://ads.google.com/aw/overview?__e=' + s.acctId + '&campaignId=' + s.campId : 'https://ads.google.com/aw/overview?__e=' + s.acctId;
+  h += '<div class="bar stga">' + (r.state === 'measured' && !s.read && S.chReading !== s.id ? '<button class="btn sm dark" data-act="chRead" data-arg="' + esc(s.id) + '">' + ic('spark') + 'Get Claude’s read</button>' : '') + '<a class="btn sm" href="' + esc(link) + '" target="_blank" rel="noopener">' + ic('ext') + (s.campId ? 'Open campaign' : 'Open account') + '</a><button class="btn sm" data-act="chAsk" data-arg="' + esc(s.id) + '">' + ic('chat') + 'Ask in chat</button>' + (BOOT.admin ? '<button class="btn sm" data-act="chRemove" data-arg="' + esc(s.id) + '">' + ic('trash') + 'Remove</button>' : '') + '</div>';
+  return h + '</div>';
+}
+function chReadHtml(x){
+  if (x.error) return '<div class="notice slim"><p>' + esc(x.error) + '</p></div>';
+  var vv = { keep: 'Keep it', revert: 'Revert it', wait: 'Wait and watch', adjust: 'Adjust it' }[x.verdict] || 'Wait and watch';
+  return '<div class="tk chread"><div class="hl"><span class="ch">' + esc(vv) + '</span> ' + esc(x.headline) + '</div>' + (x.why.length ? '<ul>' + x.why.map(function(w){ return '<li>' + esc(w) + '</li>'; }).join('') + '</ul>' : '') + (x.next ? '<p class="nx"><span>Next</span>' + esc(x.next) + '</p>' : '') + (x.watch ? '<p class="nx"><span>Watch</span>' + esc(x.watch) + '</p>' : '') + '</div>';
+}
+/* each bar is one day; the dashed line after the change is what the comparison group says it would have been */
+function chChart(s){
+  var r = s.res, raw = r.series || []; if (!raw.length) return '';
+  var mk = r.how === 'saved' || r.how === 'wasted' ? 'c' : (r.basis === 'conv' ? 'v' : 'k'), col = { v: 1, k: 2, c: 3 }[mk], L = (r.lines || {})[mk] || { b: r.before, a: r.after, e: r.expect };
+  var mlabel = { v: 'Conversions', k: 'Clicks', c: 'Spend' }[mk], mfmt = function(v){ return mk === 'c' ? money(v) : chFmt(v); };
+  var pts = raw.map(function(p){ return [p[0], p.length > 2 ? p[col] : p[1]]; });
+  var W = 640, H = 150, pad = 22, top = 10, max = Math.max(L.e || 0, L.b || 0, pts.reduce(function(m, p){ return Math.max(m, p[1]); }, 0)) * 1.15 || 1;
+  var bw = (W - pad) / pts.length, y = function(v){ return top + (H - top - 18) * (1 - v / max); }, base = y(0);
+  var g = '', xs = function(i){ return pad + i * bw; };
+  var iChange = -1, iAfter = -1, iEnd = pts.length - 1;
+  pts.forEach(function(p, i){
+    var cls = p[0] < s.day ? 'b' : (p[0] === s.day ? 'c' : (p[0] < r.win.aFrom ? 'l' : 'a'));
+    if (cls === 'c') iChange = i; if (cls === 'a' && iAfter < 0) iAfter = i;
+    var hgt = Math.max(p[1] > 0 ? 1.5 : 0, base - y(p[1]));
+    g += '<rect class="' + cls + '" x="' + (xs(i) + 1).toFixed(1) + '" y="' + (base - hgt).toFixed(1) + '" width="' + Math.max(1, bw - 2).toFixed(1) + '" height="' + hgt.toFixed(1) + '"><title>' + esc(dText(p[0]) + ': ' + mfmt(p[1]) + (mk === 'c' ? ' spent' : (mk === 'v' ? ' conversions' : ' clicks'))) + '</title></rect>';
+  });
+  var bEnd = iChange > -1 ? iChange : (iAfter > -1 ? iAfter : pts.length);
+  g += '<line class="avg" x1="' + xs(0) + '" x2="' + xs(bEnd) + '" y1="' + y(L.b) + '" y2="' + y(L.b) + '"/>';
+  if (iAfter > -1) g += (r.ctrl ? '<line class="exp" x1="' + xs(iAfter) + '" x2="' + (xs(iEnd) + bw) + '" y1="' + y(L.e) + '" y2="' + y(L.e) + '"/>' : '') + '<line class="act" x1="' + xs(iAfter) + '" x2="' + (xs(iEnd) + bw) + '" y1="' + y(L.a) + '" y2="' + y(L.a) + '"/>';
+  if (iChange > -1) g += '<line class="mk" x1="' + (xs(iChange) + bw / 2) + '" x2="' + (xs(iChange) + bw / 2) + '" y1="' + top + '" y2="' + base + '"/>';
+  g += '<line class="ax" x1="' + pad + '" x2="' + W + '" y1="' + base + '" y2="' + base + '"/><text x="0" y="' + (top + 8) + '">' + esc(mk === 'c' ? '$' + Math.round(max / 1.15) : chFmt(max / 1.15)) + '</text><text x="0" y="' + base + '">0</text>'
+    + '<text x="' + pad + '" y="' + (H - 3) + '">' + esc(dText(pts[0][0])) + '</text>' + (iChange > -1 ? '<text x="' + (xs(iChange) + bw / 2) + '" y="' + (H - 3) + '" text-anchor="middle">Change</text>' : '') + '<text x="' + W + '" y="' + (H - 3) + '" text-anchor="end">' + esc(dText(pts[iEnd][0])) + '</text>';
+  return '<div class="wd chcv"><div class="wh"><span class="wt">' + mlabel + ' a day, ' + esc(r.scope.toLowerCase()) + '</span></div><div class="cvw"><svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="' + esc(mlabel + ' a day before and after the change') + '">' + g + '</svg></div><div class="lg"><span><i class="b"></i>Before</span><span><i class="ln"></i>Before, average</span>' + (r.lag ? '<span><i class="l"></i>Learning, left out</span>' : '') + '<span><i class="a"></i>After</span><span><i class="ln act"></i>After, average</span>' + (r.ctrl ? '<span><i class="ln exp"></i>Expected without the change</span>' : '') + '</div></div>';
+}
+function chRepaint(){ var el = $('chList'); if (el) el.innerHTML = chListHtml(); }
+function chItem(id){ return chSets().filter(function(s){ return s.id === id; })[0]; }
+ACT.chRefresh = function(){ chRun(true); };
+ACT.chVerdict = function(v){ var st = chState(); st.verdict = st.verdict === v ? '' : v; renderChanges(); };
+ON.chPeriodSel = function(el){ ACT.chPeriod(el.value); };
+ACT.chShow = function(k){ var st = chState(); st.show[k] = !st.show[k]; chSave(); renderChanges(); };
+ACT.chShowAll = function(){ var st = chState(); CH_SHOW.forEach(function(x){ st.show[x[0]] = true; }); chSave(); renderChanges(); };
+ACT.chRows = function(id){ chState().rows[id] = true; renderChanges(); };
+ACT.chPeriod = function(p){ var st = chState(); st.period = p; if (p === 'custom'){ if (!st.from) st.from = addD(todayIso(), -30); if (!st.to) st.to = todayIso(); } chSave(); renderChanges(); };
+ACT.chClear = function(){ var st = chState(); st.acct = ''; st.cat = ''; st.verdict = ''; st.q = ''; renderChanges(); };
+ACT.chWins = function(){ chState().winsAll = true; renderChanges(); };
+ACT.chMore = function(){ chState().more = true; chRepaint(); };
+ACT.chToggle = function(k){ var st = chState(); st.open[k] = !st.open[k]; renderChanges(); };
+ON.chQ = function(el){ chState().q = el.value; chRepaint(); };
+ON.chFrom = function(el){ chState().from = el.value; renderChanges(); };
+ON.chTo = function(el){ chState().to = el.value; renderChanges(); };
+ON.chAcct = function(el){ chState().acct = el.value; renderChanges(); };
+ON.chCat = function(el){ chState().cat = el.value; renderChanges(); };
+ON.chVerdictSel = function(el){ chState().verdict = el.value; renderChanges(); };
+ACT.chRead = function(id){
+  S.chReading = id; renderChanges();
+  call('apiChangeRead', id).then(function(r){ S.chReading = ''; var s = chItem(id); if (s) s.read = r && r.ok ? r : { error: (r && r.error) || 'Claude could not read this change.' }; if (S.view === 'changes') renderChanges(); }, function(){ S.chReading = ''; toast('Claude could not read this change. Try again.'); if (S.view === 'changes') renderChanges(); });
+};
+ACT.chAsk = function(id){
+  var s = chItem(id); if (!s) return; var r = s.res || {};
+  askClaude('Look at this change in ' + s.acct + (s.camp ? ', ' + s.camp : '') + ' on ' + dText(s.day, true) + ': ' + s.title + '. ' + (r.text ? r.text + ' ' : '') + 'Use get_changes and get_performance to check whether it caused the results after it, what else changed around the same time, and whether we should keep, adjust or revert it.', [s.acct], 'last30');
+};
+ACT.chRemove = function(id){
+  var s = chItem(id); if (!s) return;
+  binAdd('changes', [{ key: s.id, title: s.title, account: s.acct, accountId: s.acctId, detail: dText(s.day, true) + (s.camp ? ', ' + s.camp : '') }], function(){ S.changes.sets = S.changes.sets.filter(function(x){ return x.id !== id; }); renderChanges(); renderSide(); });
+};
+ACT.chCsv = function(){
+  var list = chList(false);
+  downloadCsv('google-ads-changes-' + todayIso() + '.csv', [['Date', 'Time', 'Account', 'Campaign', 'Ad group', 'Kind', 'Change', 'Details', 'Result', 'Confidence', 'Effect after comparison', 'Measured on', 'Basis', 'Before a day', 'After a day', 'Comparison change', 'Read']].concat(list.map(function(s){ var r = s.res || {}; return [s.day, s.time || '', s.acct, s.camp || '', s.ag || '', s.cat, s.title, (s.diff || []).map(function(x){ return x.f + ': ' + (x.a || 'none') + ' to ' + (x.b || 'none'); }).join('; '), CH_V[chV(s)], r.conf ? CH_CONF[r.conf] : '', r.lift === undefined || r.lift === null ? '' : chSigned(r.lift), r.scope || '', r.basis === 'conv' ? 'Conversions' : (r.basis ? 'Clicks' : ''), r.before === undefined ? '' : r.before, r.after === undefined ? '' : r.after, r.ctrlCh === undefined || r.ctrlCh === null ? '' : chSigned(r.ctrlCh), r.text || '']; })));
+};
+
+/* ================================ REMOVE AND THE BIN ================================ */
+/* Admins remove an item; it disappears for everyone and waits in the owner's Bin on the Admin page */
+function binAdd(src, list, done){
+  call('apiBinAdd', src, list).then(function(r){
+    if (!r || !r.ok){ toast((r && r.error) || 'That could not be removed.'); return; }
+    if (r.count !== null && r.count !== undefined) BOOT.bin = r.count;
+    toast(list.length === 1 ? 'Removed. It is in the Bin on the Admin page, where only the owner can see it.' : list.length + ' items removed to the Bin.');
+    if (done) done();
+  }, function(){ toast('That could not be removed. Try again.'); });
+}
+function binState(){ if (!S.binv) S.binv = { sel: {}, src: '', confirm: false }; return S.binv; }
+function loadBin(){ call('apiBin').then(function(r){ if (r && r.ok){ S.bin = r.items; BOOT.bin = r.items.length; if (S.view === 'admin') repaintBin(); renderSide(); } }); }
+function binList(){ var b = binState(); return (S.bin || []).filter(function(x){ return !b.src || x.src === b.src; }); }
+function binHtml(){
+  var b = binState(), all = S.bin;
+  var h = '<div class="card" id="binCard"><h3>Bin' + (all && all.length ? ' <span class="ch">' + all.length + '</span>' : '') + '</h3><div class="d">What admins removed from Alerts, Status, Audit and Changes. Nobody else sees these, and Claude does not read them. Restore puts an item back for everyone. Delete for good clears it from here: a change record is erased, and an issue Google still reports shows again at the next check.</div>';
+  if (!all) return h + '<div class="busy" style="padding:14px"><span class="spin"></span>Loading</div></div>';
+  if (!all.length) return h + '<div class="empty" style="padding:14px 4px">The Bin is empty.</div></div>';
+  var list = binList(), sel = list.filter(function(x){ return b.sel[x.id]; }), allOn = list.length && sel.length === list.length, liveSel = sel.filter(function(x){ return x.live && x.src !== 'changes'; }).length;
+  var srcs = []; all.forEach(function(x){ if (srcs.indexOf(x.src) < 0) srcs.push(x.src); });
+  h += '<div class="bar binbar"><label class="chk"><input type="checkbox" data-on="binAll"' + (allOn ? ' checked' : '') + '> Select all</label>' + (srcs.length > 1 ? '<select class="in stsel" data-on="binSrc" aria-label="From page"><option value="">Every page</option>' + srcs.map(function(s){ return '<option value="' + s + '"' + (b.src === s ? ' selected' : '') + '>' + esc({ alerts: 'Alerts', status: 'Status', audit: 'Audit', changes: 'Changes' }[s] || s) + '</option>'; }).join('') + '</select>' : '') + '<span class="sp"></span>'
+    + '<button class="btn sm" data-act="binRestore"' + (sel.length ? '' : ' disabled') + '>' + ic('retry') + 'Restore' + (sel.length ? ' ' + sel.length : '') + '</button>'
+    + '<button class="btn sm dark" data-act="binDelete"' + (sel.length ? '' : ' disabled') + '>' + ic('trash') + (b.confirm && sel.length ? 'Press again to delete ' + sel.length + ' for good' : 'Delete for good' + (sel.length ? ' ' + sel.length : '')) + '</button></div>';
+  if (b.confirm && liveSel) h += '<div class="notice slim"><p>' + liveSel + (liveSel === 1 ? ' of these is' : ' of these are') + ' still reported by Google Ads, so ' + (liveSel === 1 ? 'it shows' : 'they show') + ' again for everyone at the next check. Fix ' + (liveSel === 1 ? 'it' : 'them') + ' first, or restore ' + (liveSel === 1 ? 'it' : 'them') + ' instead.</p></div>';
+  h += '<div class="tw"><table class="t bint"><thead><tr><th style="cursor:default;width:34px"><span class="hide">Select</span></th><th style="cursor:default">Item</th><th style="cursor:default">From</th><th style="cursor:default">Removed</th><th style="cursor:default">Now</th></tr></thead><tbody>'
+    + list.map(function(x){ var now = x.src === 'changes' ? '<span class="ch info">Saved change record</span>' : (x.live ? '<span class="ch warn">Still in Google Ads</span>' : '<span class="ch ok">' + ic('check') + 'Fixed, no longer reported</span>'); return '<tr><td><input type="checkbox" data-on="binSel" data-arg="' + esc(x.id) + '"' + (b.sel[x.id] ? ' checked' : '') + ' aria-label="Select ' + esc(x.title) + '"></td><td class="tx"><div>' + esc(x.title) + '</div><div class="em">' + esc([x.account, x.detail].filter(function(v){ return v; }).join(' · ')) + '</div></td><td class="tx">' + esc(x.from) + '</td><td class="tx" style="white-space:nowrap">' + esc(whenAt(x.at)) + (x.by ? '<div class="em">' + esc(x.by) + '</div>' : '') + '</td><td class="tx">' + now + '</td></tr>'; }).join('')
+    + '</tbody></table></div></div>';
+  return h;
+}
+function repaintBin(){ var el = $('binCard'); if (el) el.outerHTML = binHtml(); }
+ON.binAll = function(el){ var b = binState(); binList().forEach(function(x){ if (el.checked) b.sel[x.id] = true; else delete b.sel[x.id]; }); b.confirm = false; repaintBin(); };
+ON.binSel = function(el){ var b = binState(), id = el.getAttribute('data-arg'); if (el.checked) b.sel[id] = true; else delete b.sel[id]; b.confirm = false; repaintBin(); };
+ON.binSrc = function(el){ var b = binState(); b.src = el.value; b.sel = {}; b.confirm = false; repaintBin(); };
+/* after a restore or delete the other pages read their data again */
+function refreshCaches(){
+  S.alerts = null; S.status = null; S.audit = null; S.changes = null;
+  call('apiAlertsCached', 30).then(function(r){ if (r && r.ok && r.alerts){ alTake(r); renderSide(); } });
+  call('apiStatusCached').then(function(r){ if (r && r.ok && r.status){ stTake(r); renderSide(); } });
+  call('apiChangesCached').then(function(r){ if (r && r.ok && r.changes){ chTake(r); renderSide(); } });
+}
+function binDone(r, msg){ var b = binState(); if (!r || !r.ok){ toast((r && r.error) || 'That did not work.'); return; } S.bin = r.items; BOOT.bin = r.items.length; b.sel = {}; b.confirm = false; repaintBin(); renderSide(); toast(msg); refreshCaches(); }
+ACT.binRestore = function(){ var b = binState(), ids = binList().filter(function(x){ return b.sel[x.id]; }).map(function(x){ return x.id; }); if (!ids.length) return; call('apiBinRestore', ids).then(function(r){ binDone(r, ids.length === 1 ? 'Restored for everyone.' : ids.length + ' items restored for everyone.'); }); };
+ACT.binDelete = function(){
+  var b = binState(), ids = binList().filter(function(x){ return b.sel[x.id]; }).map(function(x){ return x.id; }); if (!ids.length) return;
+  if (!b.confirm){ b.confirm = true; repaintBin(); return; }
+  call('apiBinDelete', ids).then(function(r){ binDone(r, ids.length === 1 ? 'Deleted for good.' : ids.length + ' items deleted for good.'); });
+};
+/* remove buttons on the other pages */
+ACT.alRemove = function(k){ var x = alItem(k); if (!x) return; binAdd('alerts', [{ key: x.key, title: x.title, account: x.account, accountId: x.accountId, detail: x.category }], function(){ S.alerts.items = S.alerts.items.filter(function(i){ return i.key !== k; }); renderAlerts(); renderSide(); }); };
+ACT.stRemove = function(k){ var x = stItem(k); if (!x) return; binAdd('status', [{ key: x.k, title: stCat(x.c).t + ': ' + (x.name || x.camp || ''), account: x.acct, accountId: x.acctId, detail: x.det || '' }], function(){ S.status.items = S.status.items.filter(function(i){ return i.k !== k; }); renderStatus(); renderSide(); }); };
+ACT.stRemoveAll = function(gk){ var xs = stGroupItems(gk); if (!xs.length) return; var keys = {}; xs.forEach(function(x){ keys[x.k] = 1; }); binAdd('status', xs.map(function(x){ return { key: x.k, title: stCat(x.c).t + ': ' + (x.name || x.camp || ''), account: x.acct, accountId: x.acctId, detail: x.det || '' }; }), function(){ S.status.items = S.status.items.filter(function(i){ return !keys[i.k]; }); renderStatus(); renderSide(); }); };
+ACT.auRemove = function(k){ var x = (S.audit && S.audit.findings || []).filter(function(f){ return f.key === k; })[0]; if (!x) return; binAdd('audit', [{ key: x.key, title: x.title, account: x.account, accountId: x.accountId, detail: x.category }], function(){ S.audit.findings = S.audit.findings.filter(function(f){ return f.key !== k; }); renderAudit(); }); };
+
+function stRepaint(){ var el = $('stList'); if (el) el.innerHTML = stListHtml(); }
+function stGroupItems(gk){ var i = gk.indexOf(':'), acct = i > -1 ? gk.slice(0, i) : '', code = i > -1 ? gk.slice(i + 1) : gk; return stList().filter(function(x){ return x.c === code && (!acct || x.acctId === acct); }); }
+function stItem(k){ return ((S.status || {}).items || []).filter(function(x){ return x.k === k; })[0]; }
+function stRows(xs){ return [['Account', 'Severity', 'Issue', 'Level', 'Campaign type', 'Campaign', 'Ad group', 'Item', 'Detail', 'Fix', 'Google Ads link']].concat(xs.map(function(x){ var c = stCat(x.c); return [x.acct, x.sev, c.t, x.lvl, stType(x.ctype), x.camp || '', x.ag || '', x.name || '', x.det || '', x.tip || c.steps[0] || '', x.link]; })); }
+ACT.stRefresh = function(){ stRun(true); };
+ACT.stAcctRun = function(id){ stRun(true, id); };
+ACT.stTile = function(id){ var st = stState(); st.tile = st.tile === id ? '' : id; renderStatus(); };
+ACT.stAcct = function(id){ stState().acct = id || ''; renderStatus(); };
+ACT.stHealthy = function(){ stState().healthy = true; renderStatus(); };
+ACT.stView = function(v){ stState().view = v; renderStatus(); };
+ACT.stGroup = function(k){ var st = stState(); st.gopen[k] = !st.gopen[k]; stRepaint(); };
+ACT.stMore = function(k){ stState().more[k] = true; stRepaint(); };
+ACT.stFixed = function(){ var st = stState(); st.fixedOpen = !st.fixedOpen; renderStatus(); };
+ACT.stShowHidden = function(){ var st = stState(); st.hidden = !st.hidden; renderStatus(); };
+ACT.stClear = function(){ var st = stState(); st.sev = 'all'; st.kind = ''; st.lvl = ''; st.ctype = ''; st.q = ''; st.tile = ''; st.acct = ''; renderStatus(); };
+ACT.stHide = function(k){
+  var x = stItem(k); if (!x) return; var on = !stHidden(x);
+  call('apiStatusHide', k, on ? 30 : 0).then(function(r){ if (r && r.ok){ S.stHide = r.hidden; renderStatus(); renderSide(); toast(on ? 'Hidden for 30 days, for everyone.' : 'Showing it again.'); } else toast((r && r.error) || 'That did not save.'); }, function(){ toast('That did not save. Try again.'); });
+};
+ACT.stAsk = function(gk){
+  var xs = stGroupItems(gk); if (!xs.length) return;
+  var cat = stCat(xs[0].c), accts = [];
+  xs.forEach(function(x){ if (accts.indexOf(x.acct) < 0) accts.push(x.acct); });
+  askClaude('Help me fix this Google Ads status issue: ' + cat.t + '. ' + xs.length + ' affected: ' + xs.slice(0, 12).map(function(x){ return x.acct + ', ' + (x.camp && x.camp !== x.name ? x.camp + ', ' : '') + x.name + (x.det ? ' (' + x.det + ')' : ''); }).join('; ') + (xs.length > 12 ? '; and ' + (xs.length - 12) + ' more' : '') + '. Use get_status for the details, then tell me exactly what to change in Google Ads for each one, step by step, most urgent first.', accts.length <= 3 ? accts : [], 'last30');
+};
+ACT.stCsv = function(gk){ var xs = stGroupItems(gk); if (!xs.length) return; downloadCsv(('status ' + stCat(xs[0].c).t).replace(/[^a-z0-9]+/gi, '-').toLowerCase() + '.csv', stRows(xs)); };
+ACT.stCsvAll = function(){ var d = S.status; if (!d) return; downloadCsv('google-ads-status-' + (d.day || todayIso()) + '.csv', stRows(stLive())); };
+ON.stQ = function(el){ stState().q = el.value; stRepaint(); };
+ON.stSev = function(el){ stState().sev = el.value; renderStatus(); };
+ON.stKind = function(el){ stState().kind = el.value; renderStatus(); };
+ON.stLvl = function(el){ stState().lvl = el.value; renderStatus(); };
+ON.stCtype = function(el){ stState().ctype = el.value; renderStatus(); };
 
 /* ===================== sidebar: search, pins, chat menu ===================== */
 function recentsHtml(){
@@ -2892,7 +3585,7 @@ ACT.slashPick = function(k){
 ACT.prefs = function(){ var p = BOOT.prefs || {}; openModal({ kind: 'prefs', length: p.length || 'balanced' }); };
 MODALS.prefs = function(m){
   var p = BOOT.prefs || {};
-  return { title: 'Your preferences', html: '<p class="d">Only you see these. Claude follows them in every chat.</p><label class="l" for="pfN">Your name</label><input class="in" id="pfN" maxlength="60" value="' + esc(BOOT.name || '') + '"><div class="caps" style="margin-top:4px">' + esc(BOOT.me) + '</div><label class="l" for="pfI">How should Claude answer you?</label><textarea class="in" id="pfI" style="min-height:120px" maxlength="2000" placeholder="For example: I manage Harbor Commons and The Linden. Keep answers short and lead with what to do. Always compare with the same period last year.">' + esc(p.instructions || '') + '</textarea>'
+  return { title: 'Your preferences', html: '<p class="d">Only you see these. Claude follows them in every chat.</p><label class="l" for="pfN">Your name</label><input class="in" id="pfN" maxlength="60" value="' + esc(BOOT.name || '') + '"><div class="caps" style="margin-top:4px">' + esc(BOOT.me) + '</div><label class="l" for="pfI">How should Claude answer you?</label><textarea class="in" id="pfI" style="min-height:120px" maxlength="2000" placeholder="For example: I manage Norra and The Deco. Keep answers short and lead with what to do. Always compare with the same period last year.">' + esc(p.instructions || '') + '</textarea>'
     + '<label class="l">Answer length</label><div class="seg" style="display:flex">' + [['short', 'Short'], ['balanced', 'Balanced'], ['detailed', 'Detailed']].map(function(o){ return '<button style="flex:1" class="' + (m.length === o[0] ? 'on' : '') + '" data-act="pfLen" data-arg="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>'
     + '<div class="f" style="margin-top:4px"><div><label class="l" for="pfP">Default period</label><select class="in" id="pfP">' + PRESETS.map(function(x){ return '<option value="' + x[0] + '"' + ((p.period || 'last30') === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></div><div><label class="l" for="pfC">Default comparison</label><select class="in" id="pfC"><option value="">No comparison</option><option value="previous"' + (p.compare === 'previous' ? ' selected' : '') + '>Previous period</option><option value="year"' + (p.compare === 'year' ? ' selected' : '') + '>Same period last year</option></select></div></div>',
     foot: '<button class="btn" data-act="signOut" style="margin-right:auto">' + ic('lock') + 'Sign out</button><button class="btn" data-act="closeModal">Cancel</button><button class="btn dark" data-act="pfSave">Save</button>' };
@@ -2909,7 +3602,7 @@ function briefHtml(){
   var b = S.brief;
   if (!b) return '<div class="brief ld"><div class="bh"><span class="caps">Yesterday</span></div><div class="bc">' + [0, 1, 2, 3].map(function(){ return '<div class="k sk"><div class="caps">&nbsp;</div><div class="v">&nbsp;</div></div>'; }).join('') + '</div></div>';
   if (b.error || !b.cards) return '';
-  return '<div class="brief"><div class="bh"><span class="caps">Yesterday, ' + esc(b.dateText) + ' · compared with the 7 day average</span>' + (b.audit && (b.audit.critical || b.audit.high) ? '<button class="lnk" data-act="go" data-arg="audit">' + b.audit.critical + ' critical, ' + b.audit.high + ' high in the audit' + ic('chev') + '</button>' : '') + '</div>'
+  return '<div class="brief"><div class="bh"><span class="caps">Yesterday, ' + esc(b.dateText) + ' · compared with the 7 day average</span>' + '<span class="bl">' + (S.changes && chHurt().length ? '<button class="lnk" data-act="go" data-arg="changes">' + chHurt().length + (chHurt().length === 1 ? ' change may have hurt' : ' changes may have hurt') + ic('chev') + '</button>' : '') + (S.status && stBadge() ? '<button class="lnk" data-act="go" data-arg="status">' + stBadge() + ' not running' + ic('chev') + '</button>' : '') + (b.audit && (b.audit.critical || b.audit.high) ? '<button class="lnk" data-act="go" data-arg="audit">' + b.audit.critical + ' critical, ' + b.audit.high + ' high in the audit' + ic('chev') + '</button>' : '') + '</span></div>'
     + '<div class="bc">' + b.cards.map(function(c){ return '<div class="k"><div class="caps">' + esc(c.label) + '</div><div class="v num">' + esc(fmt(c.value, c.kind)) + '</div><div class="c">' + chg(c.change, c.good) + '<span>avg ' + esc(fmt(c.avg, c.kind)) + '</span></div></div>'; }).join('') + '</div>'
     + (b.movers.length ? '<div class="mv">' + b.movers.map(function(m){ return '<button data-act="briefAsk" data-arg="' + esc(m.account) + '"><span class="dl ' + (m.dir === 'down' ? 'bad' : 'good') + '"><i>' + (m.dir === 'down' ? '▼' : '▲') + '</i>' + esc(m.account) + '</span><span>' + esc(m.text) + '</span></button>'; }).join('') + '</div>' : '') + '</div>';
 }
@@ -2921,8 +3614,8 @@ function loadBrief(){
 ACT.briefAsk = function(a){ S.chat = null; S.composeProject = null; S.ctx = { accounts: [a], period: 'last14', from: '', to: '', compare: '' }; go('chat'); send('Why did ' + a + '’s leads change yesterday compared with its usual day? What should we check?'); };
 
 /* ===================== sign in ===================== */
-var TOKEN = '', TOKEN_KEY = 'vx_ai_session';
-try { TOKEN = window.localStorage.getItem(TOKEN_KEY) || 'demo'; } catch (e) { TOKEN = 'demo'; }
+var TOKEN = '', TOKEN_KEY = 'sail_ai_session';
+try { TOKEN = window.localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { TOKEN = ''; }
 function saveToken(t){ TOKEN = t || ''; try { if (t) window.localStorage.setItem(TOKEN_KEY, t); else window.localStorage.removeItem(TOKEN_KEY); } catch (e) {} }
 function authCall(fn, arg){ return new Promise(function(res, rej){ google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](arg); }); }
 function deviceName(){
@@ -2959,9 +3652,9 @@ function renderLogin(){
       + field('auName', 'Your name', 'text', a.name, ' autocomplete="name" maxlength="60"') + field('auEmail', 'Work email', 'email', a.email, ' autocomplete="email" inputmode="email"')
       + '<label class="l" for="auTeam">Team code</label><div class="pw"><input class="in" id="auTeam" type="password" autocomplete="off" autocapitalize="none" spellcheck="false"><button type="button" data-act="auShow" data-arg="auTeam" aria-label="Show team code">Show</button></div>'
       + '<button class="btn dark wide" data-act="auStart"' + (a.busy ? ' disabled' : '') + '>' + (a.busy ? '<span class="spin" style="border-top-color:var(--onText)"></span>Sending the code' : 'Email me a code') + '</button>'
-      + '<p class="rule">Do not have the team code? Ask your admin.</p>';
+      + '<p class="rule">Do not have the team code? Ask an admin.</p>';
   }
-  $('root').innerHTML = '<div class="auth"><div class="acard"><div class="brand2"><span class="wm">VERTEX</span><span class="caps">Ads Intelligence</span></div><div class="rule2"></div>' + (a.err ? '<div class="aerr" role="alert">' + esc(a.err) + '</div>' : '') + (a.note ? '<div class="anote" role="status">' + esc(a.note) + '</div>' : '') + h + '</div><p class="afoot">Clear numbers. Confident decisions.</p></div><div class="toast" id="toast2" role="status"></div>';
+  $('root').innerHTML = '<div class="auth"><div class="acard"><div class="brand2"><span class="wm">VERTEX</span><span class="caps">Ads Intelligence</span></div><div class="rule2"></div>' + (a.err ? '<div class="aerr" role="alert">' + esc(a.err) + '</div>' : '') + (a.note ? '<div class="anote" role="status">' + esc(a.note) + '</div>' : '') + h + '</div><p class="afoot">Legendary Service. Operational Excellence.</p></div><div class="toast" id="toast2" role="status"></div>';
   var f = document.querySelector('.acard input:not([value]), .acard input[value=""]') || document.querySelector('.acard input'); if (f) f.focus();
 }
 function auBusy(on){ var a = authState(); a.busy = on; if (on){ a.err = ''; a.note = ''; } renderLogin(); }
@@ -2993,13 +3686,14 @@ document.addEventListener('keydown', function(e){
 ACT.signOut = function(){ var t = TOKEN; closeModal(); authCall('apiAuthLogout', t).then(function(){}, function(){}); saveToken(''); S.auth = { step: 'start', note: 'You are signed out.' }; S.view = ''; S.chat = null; S.chats = []; renderLogin(); };
 
 /* ===================== Admin page (owner only) ===================== */
-function loadPeople(){ call('apiPeople').then(function(r){ if (r && r.ok){ S.people = r; if (S.view === 'admin') renderPeople(); } else if (r && r.denied) toast('Only the owner can open this page.'); }); }
+function loadPeople(){ S.bin = null; loadBin(); call('apiPeople').then(function(r){ if (r && r.ok){ S.people = r; if (S.view === 'admin') renderPeople(); } else if (r && r.denied) toast('Only the owner can open this page.'); }); }
 var ROLE = { owner: 'Owner', admin: 'Admin', user: 'User', domain: 'By domain' };
 function renderPeople(){
   var el = $('view'), p = S.people;
   var h = '<div class="wrap"><div class="ph"><div><h1>Admin</h1><p>Only you can see this page. Set the team code, choose who can sign in and see who signed in and when.</p></div></div>';
   if (!p){ el.innerHTML = h + '<div class="busy"><span class="spin"></span>Loading</div></div>'; return; }
   var t = p.team || {};
+  h += binHtml();
   h += '<div class="card"><h3>Team code</h3><div class="d">Everyone types this code when they sign in, along with their name and work email. Then the app emails them a 6 digit code. Share it only with your team.</div>'
     + (t.code ? '<div class="tcode"><span class="l">Current code</span><span class="v" id="tcVal" data-code="' + esc(t.code) + '">\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022</span><button class="btn sm" data-act="tcShow">Show</button><button class="btn sm" data-act="tcCopy">' + ic('copy') + 'Copy</button><span class="em">Changed ' + esc(ago(t.at)) + '</span></div>'
       : '<div class="anote" role="status">No team code yet, so only you can sign in. Set one below and share it with your team.</div>')
@@ -3018,7 +3712,7 @@ function renderPeople(){
         + '<td class="tx"><div class="pact">' + (x.removed ? '<button class="btn sm" data-act="ppRestore" data-arg="' + esc(x.email) + '">Restore</button>'
           : (x.locked ? '<button class="btn sm" data-act="ppUnlock" data-arg="' + esc(x.email) + '">Unlock</button>' : '') + (x.devices && !me ? '<button class="btn sm" data-act="ppOut" data-arg="' + esc(x.email) + '">Sign out</button>' : '') + (!me ? '<button class="btn sm" data-act="ppRemove" data-arg="' + esc(x.email) + '">Remove</button>' : '')) + '</div></td></tr>';
     }).join('') + '</tbody></table></div></div>';
-  h += '<div class="card"><h3>Email domains</h3><div class="d">Anyone with an email at these domains can sign in with the team code and the email code. Leave it empty to allow only the people above.</div><div class="bar" style="flex-wrap:nowrap"><input class="in" id="ppDom" value="' + esc(p.domains.join(', ')) + '" placeholder="vertex.example" aria-label="Domains"><button class="btn" data-act="ppDomSave">Save</button></div></div>';
+  h += '<div class="card"><h3>Email domains</h3><div class="d">Anyone with an email at these domains can sign in with the team code and the email code. Leave it empty to allow only the people above.</div><div class="bar" style="flex-wrap:nowrap"><input class="in" id="ppDom" value="' + esc(p.domains.join(', ')) + '" placeholder="vertex.example, sailmpls.com" aria-label="Domains"><button class="btn" data-act="ppDomSave">Save</button></div></div>';
   h += '<div class="card"><h3>Devices</h3><div class="d">Each device stays signed in for 30 days. Sign everyone out if a device is lost or someone leaves.</div><button class="btn" data-act="ppOutAll">' + ic('lock') + 'Sign everyone else out</button></div>';
   h += '<div class="card"><h3>Sign in activity</h3><div class="d">Who signed in and when, plus wrong codes and changes made here. The latest ' + p.log.length + ' events.</div><div class="tw"><table class="t"><thead><tr><th style="cursor:default">When</th><th style="cursor:default">Who</th><th style="cursor:default">What</th><th style="cursor:default">Device or note</th></tr></thead><tbody>'
     + (p.log.length ? p.log.slice(0, 100).map(function(l){ return '<tr><td class="tx" style="white-space:nowrap" title="' + esc(new Date(l.at).toLocaleString()) + '">' + esc(whenAt(l.at)) + '</td><td class="tx">' + esc(l.email) + '</td><td class="tx">' + esc(l.event) + '</td><td class="tx">' + esc(l.note || '') + '</td></tr>'; }).join('') : '<tr><td colspan="4" class="tx" style="color:var(--mute)">Nothing yet</td></tr>') + '</tbody></table></div></div>';
@@ -3044,21 +3738,6 @@ ACT.ppOutAll = function(){ openModal({ kind: 'confirm', title: 'Sign everyone el
 ACT.ppOutAllYes = function(){ closeModal(); call('apiPeopleSignOut', '*').then(function(r){ ppDone(r, 'Signed out ' + (r && r.signedOut) + ' devices.'); }); };
 ACT.ppDomSave = function(){ call('apiPeopleDomains', val('ppDom')).then(function(r){ ppDone(r, 'Domains saved.'); }); };
 
-</script>
-<script>
-/* phone layer */
-DKB_MOBILE({
-  narrow: 860,
-  layers: [
-    { open: function () { return !!S.modal; }, close: function () { closeModal(); } },
-    { open: function () { return !!S.drp; }, close: function () { S.drp = null; renderDrp(); } },
-    { open: function () { return !!S.pop; }, close: function () { S.pop = null; renderPop(); } },
-    { open: function () { return !!(S.ex && S.ex.pop); }, close: function () { S.ex.pop = null; renderExPop(); } },
-    { open: '#side.open', close: function () { closeSide(); } },
-    { open: function () { return S.view === 'explore' && !!S.toolId; }, close: function () { S.toolId = null; go('explore'); } }
-  ],
-  home: { is: function () { return S.view === 'chat' || !S.view; }, go: function () { go('chat'); } }
-});
 </script>
 </body>
 </html>

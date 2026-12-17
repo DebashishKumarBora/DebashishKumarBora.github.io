@@ -1,0 +1,13 @@
+Portfolio update, 17 Dec 2026
+
+1. Upload everything in this zip to the root of the debashishkumarbora.github.io repo, keeping the folders. Say yes to replacing files.
+
+2. Then delete these four old files from the repo (they belonged to the old demos and nothing uses them now):
+   demos/performance-review/mock.js
+   demos/ads-intelligence/mock.js
+   demos/ads-intelligence/engine.js
+   demos/ads-intelligence/tools.js
+
+3. Wait a minute for GitHub Pages, then open the site in an Incognito window to check.
+
+Beacon and the other demos are untouched.

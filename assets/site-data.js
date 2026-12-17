@@ -29,6 +29,36 @@ window.SITE={
  ],
  "projects": [
   {
+   "k": "shortlist",
+   "s": "Finds jobs every hour, writes a true CV for each one, applies with your approval and emails the recruiter.",
+   "t": "Shortlist",
+   "shots": [
+    "shots/shortlist-1.webp",
+    "shots/shortlist-2.webp",
+    "shots/shortlist-3.webp",
+    "shots/shortlist-4.webp",
+    "shots/shortlist-5.webp",
+    "shots/shortlist-6.webp"
+   ],
+   "tool": "TypeScript + Cloudflare",
+   "tag": [
+    "agent"
+   ],
+   "file": "shots/shortlist-1.webp",
+   "live": "https://debashishkumarbora.github.io/shortlist/",
+   "repo": "https://github.com/DebashishKumarBora/shortlist",
+   "p": "Job hunting meant hours of searching sites, rewriting the same CV and chasing recruiters, with no way to know what was working.",
+   "b": "A job agent that reads thousands of company career pages every hour and ranks each job against your CV, with the reason. It writes a tailored CV, cover letter and email for each job from facts you confirmed, checks them like an applicant tracking system, fills applications through a Chrome helper only after you approve, and emails recruiters from your own Gmail with polite follow-ups. Interview prep with spoken practice and an insights page show what is winning interviews.",
+   "r": "A full job search in one app that runs on free tools, with a handbook that explains every page. Every claim in a CV or email is checked against your own facts before it goes out. It is Agent 03 in the Agent series.",
+   "mshots": [
+    "mshots/shortlist-1.webp",
+    "mshots/shortlist-2.webp",
+    "mshots/shortlist-3.webp",
+    "mshots/shortlist-4.webp"
+   ],
+   "cover": "covers/shortlist.webp"
+  },
+  {
    "k": "beacon",
    "s": "Asks 7 AI platforms what renters ask, then shows who gets named and what to fix.",
    "t": "Beacon",
@@ -78,8 +108,8 @@ window.SITE={
    "live": "https://debashishkumarbora.github.io/demos/ads-intelligence/",
    "repo": null,
    "p": "A team running 16 Google Ads accounts paid for reporting tools and still worked out what to fix by hand.",
-   "b": "A Claude-style chat over every account, plus nine tools (ad copy, sitelinks, recaps, why did it change, search term themes, a heatmap, negatives, budget pacing, landing page checks), daily alerts and a 24 check audit. Read only, with Fair Housing guardrails.",
-   "r": "Plain English questions answered with tables, charts and a fix list, with every number traced to the query behind it.",
+   "b": "A Claude-style chat over every account, nine Explore tools (ad copy, sitelinks, recaps, why did it change, search term themes, a heatmap, negatives, budget pacing, landing page checks), daily alerts and a 24 check audit. A Status page shows everything Google has stopped or limited, with the fix, and a Changes page measures every change against the accounts that were left alone. Read only, with Fair Housing guardrails.",
+   "r": "Plain English questions answered with tables, charts and a fix list, with every number traced to the query behind it, and every change in the accounts marked as helped, hurt or too early to tell.",
    "mshots": [
     "mshots/adsintel-1.webp",
     "mshots/adsintel-2.webp",
@@ -108,8 +138,8 @@ window.SITE={
    "live": "https://debashishkumarbora.github.io/demos/performance-review/",
    "repo": null,
    "p": "A year over year Google Ads review across 16 communities meant days of exports, pivots and slides.",
-   "b": "A review that builds itself for any period and comparison: at a glance, spend, results, what went well, limited results, recommendations, every community side by side, a context log and a next year ideas board.",
-   "r": "One click Present mode turns it into slides, exportable as PDF, with written findings that never point blame at a person.",
+   "b": "A review that builds itself for any period and comparison: at a glance, spend, results, what went well, changes that paid off, limited results, recommendations and every community side by side. Every change made in Google Ads is measured against the communities that were left alone, with the proof down to each headline, image and video, plus a next year ideas board.",
+   "r": "One click Present mode turns it into slides, exportable as PDF. Only changes that clear the usual 95% statistical bar count as wins, and the findings never point blame at a person.",
    "mshots": [
     "mshots/perf-1.webp",
     "mshots/perf-2.webp",

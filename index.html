@@ -1446,7 +1446,7 @@ section{padding:44px 0}
 }
 @media(min-width:860px) and (max-width:1023px){.nav-links a{padding:8px 11px}}
 </style>
-<link rel="stylesheet" href="assets/agents-ui.css?v=13" />
+<link rel="stylesheet" href="assets/agents-ui.css?v=14" />
 <link rel="stylesheet" href="assets/jarvis.css" />
 </head>
 <body>
@@ -1823,8 +1823,8 @@ section{padding:44px 0}
 </div>
 <div class="dkb-toast" id="dkbToast" role="status"></div>
 
-<script src="assets/agents-data.js?v=13"></script>
-<script src="assets/agents-ui.js?v=13"></script>
+<script src="assets/agents-data.js?v=14"></script>
+<script src="assets/agents-ui.js?v=14"></script>
 <script>
 /* ============ THEME ============ */
 const root=document.documentElement, tbtn=document.getElementById('themeBtn');
@@ -1922,6 +1922,11 @@ buildLine();
 
 /* ============ PROJECTS ============ */
 const projects=[
+  {k:'shortlist',s:'Finds jobs every hour, writes a true CV for each one, applies with your approval and emails the recruiter.',t:'Shortlist',shots:['shots/shortlist-1.webp','shots/shortlist-2.webp','shots/shortlist-3.webp','shots/shortlist-4.webp','shots/shortlist-5.webp','shots/shortlist-6.webp'],tool:'TypeScript + Cloudflare',tag:['agent'],file:'shots/shortlist-1.webp',
+   live:'https://debashishkumarbora.github.io/shortlist/',repo:'https://github.com/DebashishKumarBora/shortlist',
+   p:'Job hunting meant hours of searching sites, rewriting the same CV and chasing recruiters, with no way to know what was working.',
+   b:'A job agent that reads thousands of company career pages every hour and ranks each job against your CV, with the reason. It writes a tailored CV, cover letter and email for each job from facts you confirmed, checks them like an applicant tracking system, fills applications through a Chrome helper only after you approve, and emails recruiters from your own Gmail with polite follow-ups. Interview prep with spoken practice and an insights page show what is winning interviews.',
+   r:'A full job search in one app that runs on free tools, with a handbook that explains every page. Every claim in a CV or email is checked against your own facts before it goes out. It is Agent 03 in the Agent series.'},
   {k:'beacon',s:'Asks 7 AI platforms what renters ask, then shows who gets named and what to fix.',t:'Beacon',shots:['shots/beacon-1.webp','shots/beacon-2.webp','shots/beacon-3.webp','shots/beacon-4.webp','shots/beacon-5.webp','shots/beacon-6.webp'],tool:'Apps Script + Claude',tag:['agent'],file:'shots/beacon-1.webp',
    live:'https://debashishkumarbora.github.io/demos/beacon/',repo:null,
    p:'Renters now ask AI assistants where to live, and a property team had no way to see what those answers said about its communities.',
@@ -1930,13 +1935,13 @@ const projects=[
   {k:'adsintel',s:'Ask anything about 16 ad accounts in plain English. Get tables, charts and a fix list.',t:'Ads Intelligence',shots:['shots/intel-1.webp','shots/intel-2.webp','shots/intel-3.webp','shots/intel-4.webp','shots/intel-5.webp','shots/intel-6.webp'],tool:'Apps Script + Claude',tag:['agent'],file:'shots/intel-1.webp',
    live:'https://debashishkumarbora.github.io/demos/ads-intelligence/',repo:null,
    p:'A team running 16 Google Ads accounts paid for reporting tools and still worked out what to fix by hand.',
-   b:'A Claude-style chat over every account, plus nine tools (ad copy, sitelinks, recaps, why did it change, search term themes, a heatmap, negatives, budget pacing, landing page checks), daily alerts and a 24 check audit. Read only, with Fair Housing guardrails.',
-   r:'Plain English questions answered with tables, charts and a fix list, with every number traced to the query behind it.'},
+   b:'A Claude-style chat over every account, nine Explore tools (ad copy, sitelinks, recaps, why did it change, search term themes, a heatmap, negatives, budget pacing, landing page checks), daily alerts and a 24 check audit. A Status page shows everything Google has stopped or limited, with the fix, and a Changes page measures every change against the accounts that were left alone. Read only, with Fair Housing guardrails.',
+   r:'Plain English questions answered with tables, charts and a fix list, with every number traced to the query behind it, and every change in the accounts marked as helped, hurt or too early to tell.'},
   {k:'perf',s:'A year over year ads review that writes itself, then turns into slides in one click.',t:'Performance Review',shots:['shots/perf-1.webp','shots/perf-2.webp','shots/perf-3.webp','shots/perf-4.webp','shots/perf-5.webp','shots/perf-6.webp'],tool:'Apps Script + Claude',tag:['agent'],file:'shots/perf-1.webp',
    live:'https://debashishkumarbora.github.io/demos/performance-review/',repo:null,
    p:'A year over year Google Ads review across 16 communities meant days of exports, pivots and slides.',
-   b:'A review that builds itself for any period and comparison: at a glance, spend, results, what went well, limited results, recommendations, every community side by side, a context log and a next year ideas board.',
-   r:'One click Present mode turns it into slides, exportable as PDF, with written findings that never point blame at a person.'},
+   b:'A review that builds itself for any period and comparison: at a glance, spend, results, what went well, changes that paid off, limited results, recommendations and every community side by side. Every change made in Google Ads is measured against the communities that were left alone, with the proof down to each headline, image and video, plus a next year ideas board.',
+   r:'One click Present mode turns it into slides, exportable as PDF. Only changes that clear the usual 95% statistical bar count as wins, and the findings never point blame at a person.'},
   {k:'clients',s:'Every client gets a private link with only their own results and a swipeable recap.',t:'Client Reports',shots:['shots/client-1.webp','shots/client-2.webp','shots/client-3.webp','shots/client-4.webp','shots/client-5.webp','shots/client-6.webp'],tool:'Apps Script',tag:['agent'],file:'shots/client-1.webp',
    live:'https://debashishkumarbora.github.io/demos/client-reports/',repo:null,
    p:'Property clients wanted their own Google Ads results without seeing other clients or internal notes.',
@@ -2255,7 +2260,7 @@ function respond(q){
   var x=' '+String(q).toLowerCase()+' ';
   if(/what does (he|deb|debashish) do|who is (he|deb|debashish)|about (him|deb)/.test(x)){ botSay("Deb is a data and automation analyst who started in marketing. He builds live dashboards with an AI layer, so a team sees what to do next and nobody builds the weekly report by hand.",QUICK,{topic:'about'}); return; }
   if(/result|number|proof|budget|roi|experience|client/.test(x)){ botSay("The short version: over <b>£3M a year</b> in Google Ads budget across two UK travel brands, <b>100+ ad accounts</b> and <b>8+ brands</b> in <b>4+ years</b>.",QUICK,{topic:'results'}); return; }
-  if(/work|dashboard|project|demo|portfolio|built|adcommand|agent|superdash/.test(x)){ botSay("Eleven builds on this page run live in your browser: five <b>AI agents</b> and six dashboards. Pick one.",QUICK,{topic:'work'}); return; }
+  if(/work|dashboard|project|demo|portfolio|built|adcommand|agent|superdash/.test(x)){ botSay("Twelve builds on this page run live in your browser: six <b>AI agents</b> and six dashboards. Pick one.",QUICK,{topic:'work'}); return; }
   if(/hire|contact|book|call|price|cost|rate|available|email|whatsapp/.test(x)){ botSay("The quickest route is a thirty minute intro call. Scope and pricing depend on the build, so he quotes after hearing what you need.",QUICK,{topic:'contact'}); return; }
   if(/tool|stack|skill|tech/.test(x)){ botSay("Looker Studio, Power BI, Google Apps Script, Snowflake, BigQuery, GA4, the Google Ads API, and Claude for the AI layers.",QUICK,{topic:'tools'}); return; }
   botSay("That one is outside what I can answer with confidence, and I would rather not guess. Here is what I can do for you right now.",QUICK,{topic:'welcome'});
@@ -2848,7 +2853,7 @@ input.addEventListener('keydown',function(e){if(e.key==='Enter')sendMsg();});
    ['Book a call','Calendly','book','schedule meeting hire'],['Message on WhatsApp','Opens WhatsApp','wa','chat message'],
    ['Copy email address','Clipboard','email','mail contact'],['Take the guided tour','Narrated','tour','walkthrough'],
    ['Talk to the assistant','Chat and voice','chat','jarvis ai bot'],['Switch light or dark theme','Appearance','theme','mode'],
-   ['Show only AI agents','Filter','f:agent','agents beacon ads intelligence superdash performance review client reports'],['Show only dashboards','Filter','f:app','apps script live'],['Show only Looker Studio','Filter','f:looker','looker']]
+   ['Show only AI agents','Filter','f:agent','agents beacon shortlist job agent ads intelligence superdash performance review client reports'],['Show only dashboards','Filter','f:app','apps script live'],['Show only Looker Studio','Filter','f:looker','looker']]
    .forEach(function(s){ITEMS.push({g:'Actions',t:s[0],h:s[1],a:s[2],k:s[0]+' '+s[3]});});
   var shown=[],sel=0;
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
@@ -2890,7 +2895,7 @@ input.addEventListener('keydown',function(e){if(e.key==='Enter')sendMsg();});
 
 </script>
 <script src="assets/lab.js" defer></script>
-<script src="assets/jarvis-brain.js?v=13" defer></script>
+<script src="assets/jarvis-brain.js?v=14" defer></script>
 <script src="assets/jarvis.js?v=10" defer></script>
 <a href="m/" id="toMobile" class="to-mobile" hidden>📱 Back to mobile view</a>
 <style>
