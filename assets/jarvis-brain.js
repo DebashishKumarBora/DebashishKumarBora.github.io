@@ -16,7 +16,7 @@ window.JARVIS_BRAIN = (function(){
   'use strict';
 
   var E  = 'debashishbora30@gmail.com';
-  var LI = 'https://www.linkedin.com/in/debashish-kumar-bora-367845159/';
+  var LI = 'https://www.linkedin.com/in/debashishkumarbora/';
   var GH = 'https://github.com/DebashishKumarBora';
 
   /* =====================================================================

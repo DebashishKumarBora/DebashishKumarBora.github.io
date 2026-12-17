@@ -7,7 +7,7 @@ window.SITE={
  "calendly": "https://calendly.com/debashishbora/30min",
  "email": "debashishbora30@gmail.com",
  "whatsapp": "https://wa.me/917002820482?text=Hi%20Deb,%20I'd%20like%20to%20discuss%20a%20dashboard%20project",
- "linkedin": "https://www.linkedin.com/in/debashish-kumar-bora-367845159/",
+ "linkedin": "https://www.linkedin.com/in/debashishkumarbora/",
  "github": "https://github.com/DebashishKumarBora",
  "stats": [
   [
